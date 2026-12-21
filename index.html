@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAMA-CHINA MARKET</title>
+<meta name="description" content="Marketplace mondiale : usines et grossistes de Chine, USA, Dubaï, Europe et Afrique.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--red:#b3261e;--red-d:#8e1d17;--gold:#f5b301;--ink:#1d1d1f;--mut:#6b6b70;--bg:#f6f5f2;--card:#fff;--line:#e5e3de;--ok:#1b7f3b;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:inherit;text-decoration:none}
+header{background:#1d1d1f;color:#fff;position:sticky;top:0;z-index:20}
+.nav{max-width:1180px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.15rem;margin-inline-end:auto;letter-spacing:.3px}
+.logo b{color:var(--gold)}
+.nav a.l{padding:7px 11px;border-radius:8px;font-size:.92rem;color:#ddd}
+.nav a.l:hover,.nav a.l.on{background:#333;color:#fff}
+.nav select.sel{width:auto;background:#333;color:#fff;border:1px solid #555;padding:5px 7px;font-size:.85rem;border-radius:8px}
+.badge{background:var(--gold);color:#000;border-radius:99px;font-size:.72rem;font-weight:700;padding:1px 7px;margin-inline-start:4px}
+main{max-width:1180px;margin:auto;padding:20px 16px 60px;min-height:70vh}
+h1{font-size:1.6rem;margin-bottom:14px}h2{font-size:1.25rem;margin:18px 0 10px}h3{font-size:1.05rem}
+.hero{background:linear-gradient(120deg,var(--red),#e0572f);color:#fff;border-radius:16px;padding:30px 24px;margin-bottom:20px}
+.hero h1{font-size:1.9rem;margin-bottom:6px}.hero p{opacity:.92;max-width:640px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input,select,textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;width:100%}
+.bar input,.bar select{width:auto;flex:1;min-width:150px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 4px}
+label.opt{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:.95rem;margin:8px 0}
+label.opt input{width:auto;margin-top:5px}
+.btn{display:inline-block;background:var(--red);color:#fff;border:0;border-radius:9px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--red-d)}.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{background:#f0efeb}.btn.sm{padding:5px 10px;font-size:.82rem}.btn.dng{background:#fff;color:var(--red);border:1px solid var(--red)}
+.btn.ok{background:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.pc .img{aspect-ratio:1/1;background:#ece9e2;display:flex;align-items:center;justify-content:center;font-size:2.6rem;overflow:hidden}
+.pc .img img{width:100%;height:100%;object-fit:cover}
+.pc .b{padding:11px 12px}.pc .n{font-weight:600;font-size:.95rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
+.price{color:var(--red);font-weight:800;font-size:1.1rem}
+.mut{color:var(--mut);font-size:.85rem}
+.pad{padding:16px}.row{display:flex;gap:16px;flex-wrap:wrap}.row>*{flex:1;min-width:260px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs a{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:.9rem}
+.tabs a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.75rem;font-weight:600;background:#eee}
+.tag.new{background:#e8f0fe;color:#1a56c4}.tag.confirmed,.tag.approved,.tag.paid,.tag.successful{background:#e3f6e8;color:var(--ok)}
+.tag.shipped{background:#fff3d6;color:#8a5a00}.tag.delivered{background:#d6f1e0;color:#0e5a27}
+.tag.cancelled,.tag.suspended,.tag.failed{background:#fde4e2;color:var(--red)}.tag.pending,.tag.unpaid{background:#fff3d6;color:#8a5a00}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-size:.78rem;color:var(--mut);text-transform:uppercase}
+.tw{overflow-x:auto}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;padding:14px;background:#faf9f6}
+.msg{max-width:78%;padding:8px 12px;border-radius:14px;background:#eceae4;align-self:flex-start;word-wrap:break-word}
+.msg.me{background:var(--red);color:#fff;align-self:flex-end}
+.msg small{display:block;opacity:.7;font-size:.7rem;margin-top:2px}
+.chatform{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}.stat b{font-size:1.6rem;display:block}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:10px 18px;border-radius:10px;z-index:99;display:none;max-width:90vw}
+#toast.err{background:var(--red)}
+footer{text-align:center;color:var(--mut);font-size:.85rem;padding:24px 10px;border-top:1px solid var(--line)}
+.detail{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:24px}
+.detail .img{aspect-ratio:1/1;background:#ece9e2;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:5rem;overflow:hidden}
+.detail .img img{width:100%;height:100%;object-fit:cover}
+@media(max-width:700px){.detail{grid-template-columns:1fr}.hero h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<header><div class="nav" id="nav"></div></header>
+<main id="app"><p class="empty">…</p></main>
+<footer id="foot"></footer>
+<div id="toast"></div>
+
+<script>
+/* ======================================================================
+   CONFIGURATION : collez ici les valeurs de Supabase
+   (Project Settings > API). La clé "anon public" est faite pour être publique.
+   NE METTEZ JAMAIS la clé "service_role" ni la clé Flutterwave ici.
+   ====================================================================== */
+const SUPABASE_URL = "VOTRE_URL_SUPABASE";
+const SUPABASE_ANON_KEY = "VOTRE_CLE_ANON";
+const CONTACT_EMAIL = "assalamgroupe8@gmail.com";
+// Devises que Flutterwave peut débiter. Les autres devises (CNY, AED) sont débitées en USD.
+// Vérifiez la liste dans votre tableau de bord Flutterwave et gardez la même liste dans la fonction create-payment.
+const PAYABLE_CURRENCIES = ["USD","EUR","XOF"];
+
+const configured = !SUPABASE_URL.startsWith("VOTRE") && !SUPABASE_ANON_KEY.startsWith("VOTRE");
+const sb = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+/* ======================== TRADUCTIONS ======================== */
+const L = {};
+function K(key, fr, en, es, zh, ar){ L[key] = {fr, en, es, zh, ar}; }
+const LANGS = {fr:"Français", en:"English", es:"Español", zh:"中文", ar:"العربية"};
+const LOCALES = {fr:"fr-FR", en:"en-US", es:"es-ES", zh:"zh-CN", ar:"ar-u-nu-latn"};
+
+K("nav_home","Accueil","Home","Inicio","首页","الرئيسية");
+K("nav_shops","Boutiques","Shops","Tiendas","店铺","المتاجر");
+K("nav_cart","Panier","Cart","Carrito","购物车","السلة");
+K("nav_orders","Commandes","Orders","Pedidos","订单","الطلبات");
+K("nav_messages","Messages","Messages","Mensajes","消息","الرسائل");
+K("nav_myshop","Ma boutique","My shop","Mi tienda","我的店铺","متجري");
+K("nav_admin","Admin","Admin","Admin","管理","الإدارة");
+K("nav_logout","Déconnexion","Log out","Cerrar sesión","退出","تسجيل الخروج");
+K("nav_login","Connexion","Log in","Iniciar sesión","登录","تسجيل الدخول");
+K("err_generic","Une erreur est survenue","Something went wrong","Ocurrió un error","出错了","حدث خطأ");
+K("save","Enregistrer","Save","Guardar","保存","حفظ");
+K("cancel","Annuler","Cancel","Cancelar","取消","إلغاء");
+K("edit","Modifier","Edit","Editar","编辑","تعديل");
+K("add","Ajouter","Add","Añadir","添加","إضافة");
+K("remove","Retirer","Remove","Quitar","移除","إزالة");
+K("del","Suppr.","Delete","Borrar","删除","حذف");
+K("send","Envoyer","Send","Enviar","发送","إرسال");
+K("back_convs","← Toutes les conversations","← All conversations","← Todas las conversaciones","← 所有对话","← كل المحادثات");
+K("not_found","Page introuvable.","Page not found.","Página no encontrada.","页面未找到。","الصفحة غير موجودة.");
+K("contact","Contact","Contact","Contacto","联系方式","اتصل بنا");
+
+K("login_title","Connexion","Log in","Iniciar sesión","登录","تسجيل الدخول");
+K("reg_title","Créer un compte","Create an account","Crear una cuenta","创建账户","إنشاء حساب");
+K("full_name","Nom complet","Full name","Nombre completo","姓名","الاسم الكامل");
+K("phone","Téléphone / WhatsApp","Phone / WhatsApp","Teléfono / WhatsApp","电话 / WhatsApp","الهاتف / واتساب");
+K("country","Pays","Country","País","国家/地区","الدولة");
+K("i_am","Je suis","I am a","Soy","我是","أنا");
+K("buyer","Acheteur","Buyer","Comprador","买家","مشترٍ");
+K("seller_opt","Vendeur (usine / grossiste)","Seller (factory / wholesaler)","Vendedor (fábrica / mayorista)","卖家（工厂/批发商）","بائع (مصنع / تاجر جملة)");
+K("email","E-mail","Email","Correo electrónico","电子邮箱","البريد الإلكتروني");
+K("password","Mot de passe (6 caractères minimum)","Password (min. 6 characters)","Contraseña (mínimo 6 caracteres)","密码（至少6位）","كلمة المرور (6 أحرف على الأقل)");
+K("signup_btn","S'inscrire","Sign up","Registrarse","注册","تسجيل");
+K("login_btn","Se connecter","Log in","Entrar","登录","دخول");
+K("no_account","Pas de compte ?","No account yet?","¿No tienes cuenta?","还没有账户？","ليس لديك حساب؟");
+K("have_account","Déjà inscrit ?","Already registered?","¿Ya tienes cuenta?","已有账户？","لديك حساب؟");
+K("bad_login","E-mail ou mot de passe incorrect","Incorrect email or password","Correo o contraseña incorrectos","邮箱或密码错误","البريد أو كلمة المرور غير صحيحة");
+K("welcome","Bienvenue !","Welcome!","¡Bienvenido!","欢迎！","مرحباً بك!");
+K("acct_created","Compte créé !","Account created!","¡Cuenta creada!","账户已创建！","تم إنشاء الحساب!");
+K("confirm_email","Compte créé. Vérifiez votre e-mail pour confirmer, puis connectez-vous.","Account created. Check your email to confirm, then log in.","Cuenta creada. Revisa tu correo para confirmar y luego inicia sesión.","账户已创建。请查收邮件确认后再登录。","تم إنشاء الحساب. تحقق من بريدك للتأكيد ثم سجّل الدخول.");
+K("logged_out","Déconnecté","Logged out","Sesión cerrada","已退出","تم تسجيل الخروج");
+K("need_login","Connectez-vous pour continuer","Log in to continue","Inicia sesión para continuar","请先登录","سجّل الدخول للمتابعة");
+
+K("hero_title","Achetez directement auprès des usines et grossistes","Buy directly from factories and wholesalers","Compra directamente a fábricas y mayoristas","直接从工厂和批发商采购","اشترِ مباشرة من المصانع وتجار الجملة");
+K("hero_sub","Chine, USA, Dubaï, Europe, Afrique : comparez les prix, discutez avec les vendeurs et commandez en ligne.","China, USA, Dubai, Europe, Africa: compare prices, chat with sellers and order online.","China, EE. UU., Dubái, Europa, África: compara precios, habla con los vendedores y pide en línea.","中国、美国、迪拜、欧洲、非洲：比较价格，与卖家沟通，在线下单。","الصين، أمريكا، دبي، أوروبا، أفريقيا: قارن الأسعار وتحدث مع البائعين واطلب عبر الإنترنت.");
+K("search_ph","Rechercher un produit…","Search for a product…","Buscar un producto…","搜索商品…","ابحث عن منتج…");
+K("all_cats","Toutes catégories","All categories","Todas las categorías","全部分类","كل الفئات");
+K("all_countries","Tous pays","All countries","Todos los países","所有国家/地区","كل الدول");
+K("no_product_found","Aucun produit trouvé.","No products found.","No se encontraron productos.","未找到商品。","لم يتم العثور على منتجات.");
+K("add_cart","Ajouter au panier","Add to cart","Añadir al carrito","加入购物车","أضف إلى السلة");
+K("added","Ajouté au panier","Added to cart","Añadido al carrito","已加入购物车","تمت الإضافة إلى السلة");
+K("moq","MOQ","MOQ","MOQ","起订量","الحد الأدنى");
+K("per_unit","/ unité","/ unit","/ unidad","/ 件","/ وحدة");
+K("moq_long","Commande minimale (MOQ)","Minimum order (MOQ)","Pedido mínimo (MOQ)","最小起订量 (MOQ)","الحد الأدنى للطلب (MOQ)");
+K("stock","Stock","Stock","Existencias","库存","المخزون");
+K("seller","Vendeur","Seller","Vendedor","卖家","البائع");
+K("contact_seller","Contacter le vendeur","Contact the seller","Contactar al vendedor","联系卖家","تواصل مع البائع");
+K("shop_nf","Boutique introuvable.","Shop not found.","Tienda no encontrada.","未找到店铺。","المتجر غير موجود.");
+K("product_nf","Produit introuvable.","Product not found.","Producto no encontrado.","未找到商品。","المنتج غير موجود.");
+K("no_shops","Aucune boutique pour le moment.","No shops yet.","Aún no hay tiendas.","暂无店铺。","لا توجد متاجر حالياً.");
+K("no_products","Aucun produit.","No products.","Sin productos.","暂无商品。","لا توجد منتجات.");
+
+K("cart_title","Panier","Cart","Carrito","购物车","السلة");
+K("cart_empty","Votre panier est vide.","Your cart is empty.","Tu carrito está vacío.","购物车是空的。","سلتك فارغة.");
+K("see_products","Voir les produits","Browse products","Ver productos","浏览商品","تصفح المنتجات");
+K("th_product","Produit","Product","Producto","商品","المنتج");
+K("th_shop","Boutique","Shop","Tienda","店铺","المتجر");
+K("th_price","Prix","Price","Precio","价格","السعر");
+K("th_qty","Qté","Qty","Cant.","数量","الكمية");
+K("th_total","Total","Total","Total","小计","المجموع");
+K("multi_shops","Votre panier concerne {n} boutiques : une commande séparée sera créée pour chacune.","Your cart contains items from {n} shops: a separate order will be created for each.","Tu carrito incluye {n} tiendas: se creará un pedido separado para cada una.","您的购物车包含 {n} 家店铺的商品：每家店铺将生成单独的订单。","تحتوي سلتك على منتجات من {n} متاجر: سيتم إنشاء طلب منفصل لكل متجر.");
+K("total","Total","Total","Total","总计","المجموع");
+K("checkout_btn","Passer la commande","Checkout","Hacer el pedido","去结算","إتمام الطلب");
+
+K("checkout_title","Finaliser la commande","Complete your order","Finalizar el pedido","完成订单","إتمام الطلب");
+K("recipient","Nom du destinataire","Recipient name","Nombre del destinatario","收件人姓名","اسم المستلم");
+K("address","Adresse de livraison","Delivery address","Dirección de entrega","收货地址","عنوان التسليم");
+K("note_opt","Note pour le vendeur (facultatif)","Note for the seller (optional)","Nota para el vendedor (opcional)","给卖家的留言（可选）","ملاحظة للبائع (اختياري)");
+K("pay_method","Mode de paiement","Payment method","Método de pago","支付方式","طريقة الدفع");
+K("pay_online","Payer en ligne maintenant (carte bancaire / Mobile Money)","Pay online now (bank card / Mobile Money)","Pagar en línea ahora (tarjeta / Mobile Money)","立即在线支付（银行卡 / Mobile Money）","ادفع الآن عبر الإنترنت (بطاقة بنكية / Mobile Money)");
+K("pay_later","Convenir du paiement avec le vendeur","Arrange payment with the seller","Acordar el pago con el vendedor","与卖家协商付款","الاتفاق على الدفع مع البائع");
+K("confirm_order","Confirmer la commande","Confirm order","Confirmar pedido","确认订单","تأكيد الطلب");
+K("summary","Récapitulatif","Summary","Resumen","订单摘要","الملخص");
+K("price_note","Le prix final est vérifié par le serveur. Chaque boutique reçoit sa propre commande.","The final price is verified by the server. Each shop receives its own order.","El precio final lo verifica el servidor. Cada tienda recibe su propio pedido.","最终价格由服务器核实。每家店铺会收到各自的订单。","يتم التحقق من السعر النهائي على الخادم. يتلقى كل متجر طلبه الخاص.");
+K("pay_fallback","Dans cette devise, le paiement en ligne est débité en USD (montant : {amt}).","In this currency, online payment is charged in USD (amount: {amt}).","En esta moneda, el pago en línea se cobra en USD (importe: {amt}).","此币种的在线支付将以美元扣款（金额：{amt}）。","بهذه العملة يتم خصم الدفع عبر الإنترنت بالدولار الأمريكي (المبلغ: {amt}).");
+K("orders_created","{n} commande(s) créée(s) !","{n} order(s) created!","¡{n} pedido(s) creado(s)!","已创建 {n} 个订单！","تم إنشاء {n} طلب(ات)!");
+K("no_valid","Aucun produit valide dans le panier","No valid product in the cart","Ningún producto válido en el carrito","购物车中没有有效商品","لا توجد منتجات صالحة في السلة");
+K("redirecting","Redirection vers le paiement…","Redirecting to payment…","Redirigiendo al pago…","正在跳转到支付页面…","جارٍ التحويل إلى الدفع…");
+
+K("my_orders","Mes commandes","My orders","Mis pedidos","我的订单","طلباتي");
+K("order_no","Commande","Order","Pedido","订单","الطلب");
+K("shop_label","Boutique","Shop","Tienda","店铺","المتجر");
+K("delivery","Livraison","Delivery","Entrega","配送","التسليم");
+K("note","Note","Note","Nota","留言","ملاحظة");
+K("write_seller","Écrire au vendeur","Message the seller","Escribir al vendedor","联系卖家","راسل البائع");
+K("no_orders","Aucune commande pour le moment.","No orders yet.","Aún no hay pedidos.","暂无订单。","لا توجد طلبات حالياً.");
+K("status_updated","Statut mis à jour","Status updated","Estado actualizado","状态已更新","تم تحديث الحالة");
+K("unpaid","Non payée","Unpaid","Sin pagar","未支付","غير مدفوع");
+K("paid","Payée","Paid","Pagado","已支付","مدفوع");
+K("refunded","Remboursée","Refunded","Reembolsado","已退款","مستردّ");
+K("pay_now","Payer maintenant","Pay now","Pagar ahora","立即支付","ادفع الآن");
+K("st_new","Nouvelle","New","Nuevo","新订单","جديد");
+K("st_confirmed","Confirmée","Confirmed","Confirmado","已确认","مؤكد");
+K("st_shipped","Expédiée","Shipped","Enviado","已发货","تم الشحن");
+K("st_delivered","Livrée","Delivered","Entregado","已送达","تم التسليم");
+K("st_cancelled","Annulée","Cancelled","Cancelado","已取消","ملغى");
+
+K("pay_checking","Vérification du paiement…","Checking payment…","Verificando el pago…","正在核实付款…","جارٍ التحقق من الدفع…");
+K("pay_ok","Paiement confirmé. Merci !","Payment confirmed. Thank you!","Pago confirmado. ¡Gracias!","付款成功，谢谢！","تم تأكيد الدفع. شكراً لك!");
+K("pay_failed","Le paiement a échoué ou a été annulé. Vous pouvez réessayer depuis vos commandes.","The payment failed or was cancelled. You can try again from your orders.","El pago falló o fue cancelado. Puedes reintentarlo desde tus pedidos.","付款失败或已取消。您可以在订单页面重试。","فشل الدفع أو تم إلغاؤه. يمكنك المحاولة مرة أخرى من صفحة طلباتك.");
+K("pay_pending","Paiement en cours de traitement. Réessayez dans quelques instants.","Payment is being processed. Please check again in a moment.","El pago se está procesando. Vuelve a comprobar en unos instantes.","付款处理中，请稍后再查看。","الدفع قيد المعالجة. يرجى المحاولة بعد لحظات.");
+K("see_orders","Voir mes commandes","View my orders","Ver mis pedidos","查看我的订单","عرض طلباتي");
+K("check_again","Vérifier à nouveau","Check again","Comprobar de nuevo","再次查询","تحقق مرة أخرى");
+
+K("msgs_title","Messages","Messages","Mensajes","消息","الرسائل");
+K("no_convs","Aucune conversation. Ouvrez une fiche produit et cliquez sur « Contacter le vendeur ».","No conversations yet. Open a product page and click “Contact the seller”.","Aún no hay conversaciones. Abre un producto y pulsa «Contactar al vendedor».","暂无对话。打开商品页面并点击“联系卖家”。","لا توجد محادثات. افتح صفحة منتج واضغط «تواصل مع البائع».");
+K("client","Client","Customer","Cliente","客户","عميل");
+K("conv_nf","Conversation introuvable.","Conversation not found.","Conversación no encontrada.","未找到对话。","المحادثة غير موجودة.");
+K("conversation","Conversation","Conversation","Conversación","对话","محادثة");
+K("first_msg","Écrivez votre premier message.","Write your first message.","Escribe tu primer mensaje.","发送第一条消息吧。","اكتب رسالتك الأولى.");
+K("your_msg","Votre message…","Your message…","Tu mensaje…","输入消息…","رسالتك…");
+
+K("vendor_only","Cet espace est réservé aux vendeurs. Créez un compte « Vendeur » pour ouvrir une boutique.","This area is for sellers only. Create a “Seller” account to open a shop.","Este espacio es solo para vendedores. Crea una cuenta de «Vendedor» para abrir una tienda.","此区域仅限卖家使用。请注册“卖家”账户以开设店铺。","هذه المنطقة للبائعين فقط. أنشئ حساب «بائع» لفتح متجر.");
+K("open_shop","Ouvrir ma boutique","Open my shop","Abrir mi tienda","开设我的店铺","افتح متجري");
+K("vendor_space","Espace vendeur","Seller area","Espacio del vendedor","卖家中心","منطقة البائع");
+K("tab_products","Produits","Products","Productos","商品","المنتجات");
+K("tab_orders_recv","Commandes reçues","Orders received","Pedidos recibidos","收到的订单","الطلبات المستلمة");
+K("status_lbl","Statut","Status","Estado","状态","الحالة");
+K("pending_note","votre boutique sera visible après validation par l'administrateur.","your shop will be visible after admin approval.","tu tienda será visible tras la aprobación del administrador.","您的店铺将在管理员审核后显示。","سيظهر متجرك بعد موافقة المسؤول.");
+K("shop_name","Nom de la boutique","Shop name","Nombre de la tienda","店铺名称","اسم المتجر");
+K("description","Description","Description","Descripción","描述","الوصف");
+K("city","Ville","City","Ciudad","城市","المدينة");
+K("create_shop","Créer ma boutique","Create my shop","Crear mi tienda","创建店铺","إنشاء متجري");
+K("shop_updated","Boutique mise à jour","Shop updated","Tienda actualizada","店铺已更新","تم تحديث المتجر");
+K("shop_created","Boutique créée : en attente de validation","Shop created: pending approval","Tienda creada: pendiente de aprobación","店铺已创建，等待审核","تم إنشاء المتجر: بانتظار الموافقة");
+K("my_products","Mes produits","My products","Mis productos","我的商品","منتجاتي");
+K("new_product","Nouveau produit","New product","Nuevo producto","新商品","منتج جديد");
+K("edit_product","Modifier le produit","Edit product","Editar producto","编辑商品","تعديل المنتج");
+K("name","Nom","Name","Nombre","名称","الاسم");
+K("price_usd","Prix unitaire (USD)","Unit price (USD)","Precio unitario (USD)","单价（美元）","سعر الوحدة (دولار أمريكي)");
+K("category","Catégorie","Category","Categoría","分类","الفئة");
+K("photo_file","Photo (fichier)","Photo (file)","Foto (archivo)","图片（文件）","صورة (ملف)");
+K("or_link","… ou lien de l'image","… or image link","… o enlace de la imagen","…或图片链接","… أو رابط الصورة");
+K("visible","Visible dans la boutique","Visible in the shop","Visible en la tienda","在店铺中显示","ظاهر في المتجر");
+K("hidden","masqué","hidden","oculto","已隐藏","مخفي");
+K("product_added","Produit ajouté","Product added","Producto añadido","商品已添加","تمت إضافة المنتج");
+K("product_edited","Produit modifié","Product updated","Producto actualizado","商品已更新","تم تعديل المنتج");
+K("confirm_del_product","Supprimer ce produit ?","Delete this product?","¿Eliminar este producto?","删除此商品？","حذف هذا المنتج؟");
+K("product_deleted","Produit supprimé","Product deleted","Producto eliminado","商品已删除","تم حذف المنتج");
+
+K("admin_only","Accès réservé à l'administrateur.","Administrator access only.","Acceso solo para el administrador.","仅限管理员访问。","الوصول للمسؤول فقط.");
+K("admin_title","Administration","Administration","Administración","管理后台","الإدارة");
+K("tab_stats","Tableau de bord","Dashboard","Panel","概览","لوحة التحكم");
+K("tab_users","Utilisateurs","Users","Usuarios","用户","المستخدمون");
+K("tab_rates","Devises","Currencies","Monedas","币种","العملات");
+K("tab_payments","Paiements","Payments","Pagos","支付","المدفوعات");
+K("stat_pending","Boutiques à valider","Shops to approve","Tiendas por aprobar","待审核店铺","متاجر بانتظار الموافقة");
+K("th_owner","Propriétaire","Owner","Propietario","店主","المالك");
+K("approve","Approuver","Approve","Aprobar","通过","موافقة");
+K("suspend","Suspendre","Suspend","Suspender","暂停","تعليق");
+K("confirm_del_shop","Supprimer cette boutique et tous ses produits ?","Delete this shop and all its products?","¿Eliminar esta tienda y todos sus productos?","删除此店铺及其所有商品？","حذف هذا المتجر وكل منتجاته؟");
+K("shop_deleted","Boutique supprimée","Shop deleted","Tienda eliminada","店铺已删除","تم حذف المتجر");
+K("shop_status_ok","Boutique mise à jour","Shop updated","Tienda actualizada","店铺已更新","تم تحديث المتجر");
+K("role_changed","Rôle modifié","Role updated","Rol modificado","角色已更新","تم تغيير الدور");
+K("all_orders","Toutes les commandes","All orders","Todos los pedidos","全部订单","كل الطلبات");
+K("th_role","Rôle","Role","Rol","角色","الدور");
+K("th_joined","Inscrit le","Joined","Registrado","注册时间","تاريخ التسجيل");
+K("rates_help","Taux de change : nombre d'unités de la devise pour 1 USD. Mettez-les à jour régulièrement.","Exchange rates: units of the currency per 1 USD. Update them regularly.","Tipos de cambio: unidades de la moneda por 1 USD. Actualízalos con regularidad.","汇率：1 美元兑换的该币种数量。请定期更新。","أسعار الصرف: عدد وحدات العملة مقابل 1 دولار أمريكي. حدّثها بانتظام.");
+K("rates_saved","Taux enregistrés","Rates saved","Tipos guardados","汇率已保存","تم حفظ الأسعار");
+K("th_currency","Devise","Currency","Moneda","币种","العملة");
+K("th_rate","Taux (pour 1 USD)","Rate (per 1 USD)","Tipo (por 1 USD)","汇率（每 1 美元）","السعر (لكل 1 دولار)");
+K("th_ref","Référence","Reference","Referencia","交易号","المرجع");
+K("th_amount","Montant","Amount","Importe","金额","المبلغ");
+K("th_date","Date","Date","Fecha","日期","التاريخ");
+K("pending","En attente","Pending","Pendiente","待处理","قيد الانتظار");
+K("successful","Réussi","Successful","Correcto","成功","ناجح");
+K("failed","Échoué","Failed","Fallido","失败","فشل");
+K("approved","Approuvée","Approved","Aprobada","已通过","موافق عليها");
+K("suspended","Suspendue","Suspended","Suspendida","已暂停","معلّقة");
+
+K("cat1","Électronique","Electronics","Electrónica","电子产品","إلكترونيات");
+K("cat2","Vêtements & Mode","Clothing & Fashion","Ropa y moda","服装与时尚","ملابس وأزياء");
+K("cat3","Maison & Cuisine","Home & Kitchen","Hogar y cocina","家居厨房","المنزل والمطبخ");
+K("cat4","Machines & Industrie","Machinery & Industry","Maquinaria e industria","机械与工业","آلات وصناعة");
+K("cat5","Alimentation","Food","Alimentación","食品","أغذية");
+K("cat6","Beauté & Santé","Beauty & Health","Belleza y salud","美容与健康","جمال وصحة");
+K("cat7","Auto & Moto","Auto & Moto","Auto y moto","汽摩配件","سيارات ودراجات");
+K("cat8","Autres","Other","Otros","其他","أخرى");
+K("ct1","Chine","China","China","中国","الصين");
+K("ct2","USA","USA","EE. UU.","美国","الولايات المتحدة");
+K("ct3","Dubaï (EAU)","Dubai (UAE)","Dubái (EAU)","迪拜（阿联酋）","دبي (الإمارات)");
+K("ct4","Europe","Europe","Europa","欧洲","أوروبا");
+K("ct5","Afrique","Africa","África","非洲","أفريقيا");
+K("ct6","Autre","Other","Otro","其他","أخرى");
+
+L.setup_title = {fr:"Configuration requise", en:"Setup required"};
+L.setup_body = {fr:"Le site est prêt mais n'est pas encore relié à sa base de données. Exécutez schema.sql dans Supabase, puis remplacez VOTRE_URL_SUPABASE et VOTRE_CLE_ANON dans index.html (guide : README.md).",
+                en:"The site is ready but not yet connected to its database. Run schema.sql in Supabase, then replace VOTRE_URL_SUPABASE and VOTRE_CLE_ANON in index.html (guide: README.md)."};
+
+const CATS = [["Électronique","cat1"],["Vêtements & Mode","cat2"],["Maison & Cuisine","cat3"],["Machines & Industrie","cat4"],["Alimentation","cat5"],["Beauté & Santé","cat6"],["Auto & Moto","cat7"],["Autres","cat8"]];
+const COUNTRIES = [["Chine","ct1"],["USA","ct2"],["Dubaï (EAU)","ct3"],["Europe","ct4"],["Afrique","ct5"],["Autre","ct6"]];
+
+const DEFAULT_RATES = {USD:{per_usd:1,decimals:2},EUR:{per_usd:0.93,decimals:2},XOF:{per_usd:610,decimals:0},CNY:{per_usd:7.2,decimals:2},AED:{per_usd:3.6725,decimals:2}};
+const ROLES = ["client","vendor","admin"];
+const ORDER_STATUSES = ["new","confirmed","shipped","delivered","cancelled"];
+
+const state = {
+  user:null, profile:null, products:[], current:null, channel:null, editProduct:null, vendorProducts:[],
+  cart: JSON.parse(localStorage.getItem("sama_cart") || "[]"),
+  filters:{q:"",cat:"",country:""},
+  lang: localStorage.getItem("sama_lang") || (LANGS[(navigator.language||"fr").slice(0,2)] ? (navigator.language||"fr").slice(0,2) : "fr"),
+  cur: localStorage.getItem("sama_cur") || "USD",
+  rates: JSON.parse(JSON.stringify(DEFAULT_RATES))
+};
+
+function t(key, vars){
+  const e = L[key];
+  let s = (e && (e[state.lang] ?? e.en ?? e.fr)) ?? key;
+  if(vars) for(const k in vars) s = s.split("{"+k+"}").join(vars[k]);
+  return s;
+}
+
+/* ---------- utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dt = d => new Date(d).toLocaleString(LOCALES[state.lang], {dateStyle:"short", timeStyle:"short"});
+const view = html => { $("#app").innerHTML = html; window.scrollTo(0,0); };
+const opts = (list, sel) => list.map(([v,k]) => `<option value="${esc(v)}" ${v===sel?"selected":""}>${esc(t(k))}</option>`).join("");
+let toastT;
+function toast(msg, err){ const el=$("#toast"); el.textContent=msg; el.className=err?"err":""; el.style.display="block"; clearTimeout(toastT); toastT=setTimeout(()=>el.style.display="none",4200); }
+async function act(fn){ try{ await fn(); }catch(e){ console.error(e); toast(e.message || t("err_generic"), true); } }
+const isVendor = () => ["vendor","admin"].includes(state.profile?.role);
+const isAdmin = () => state.profile?.role === "admin";
+const saveCart = () => { localStorage.setItem("sama_cart", JSON.stringify(state.cart)); renderNav(); };
+const cartCount = () => state.cart.reduce((a,i)=>a+i.qty,0);
+function needLogin(){ if(state.user) return true; toast(t("need_login"), true); location.hash="#/login"; return false; }
+
+/* ---------- devises ---------- */
+function fmtCur(amount, code){
+  const d = state.rates[code]?.decimals ?? 2;
+  try{ return new Intl.NumberFormat(LOCALES[state.lang], {style:"currency", currency:code, minimumFractionDigits:d, maximumFractionDigits:d}).format(amount); }
+  catch(e){ return Number(amount).toFixed(d) + " " + code; }
+}
+const rateOf = code => state.rates[code]?.per_usd || 1;
+const money = usd => fmtCur(Number(usd||0) * rateOf(state.cur), state.cur);
+const moneyOrder = (usd, o) => fmtCur(Number(usd||0) * Number(o.fx_rate||1), o.currency || "USD");
+async function loadRates(){
+  const {data} = await sb.from("currency_rates").select("*");
+  if(data && data.length){
+    const r = {}; data.forEach(x => r[x.code] = {per_usd:Number(x.per_usd), decimals:x.decimals});
+    state.rates = r;
+  }
+  if(!state.rates[state.cur]) state.cur = "USD";
+}
+function setCur(c){ state.cur = c; localStorage.setItem("sama_cur", c); renderNav(); route(); }
+
+/* ---------- langues ---------- */
+function applyLang(){
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+  $("#foot").innerHTML = `© SAMA-CHINA MARKET · ${t("contact")} : <a href="mailto:${CONTACT_EMAIL}"><u>${CONTACT_EMAIL}</u></a>`;
+}
+function setLang(l){ state.lang = l; localStorage.setItem("sama_lang", l); applyLang(); renderNav(); route(); }
+
+/* ---------- navigation ---------- */
+function renderNav(){
+  const h = location.hash || "#/";
+  const on = p => h.startsWith(p) && (p!=="#/" || h==="#/") ? "on" : "";
+  let l = `<a class="logo" href="#/">SAMA-CHINA <b>MARKET</b></a>
+    <a class="l ${on("#/")}" href="#/">${t("nav_home")}</a>
+    <a class="l ${on("#/shops")}" href="#/shops">${t("nav_shops")}</a>
+    <a class="l ${on("#/cart")}" href="#/cart">${t("nav_cart")}${cartCount()?`<span class="badge">${cartCount()}</span>`:""}</a>`;
+  if(state.user){
+    l += `<a class="l ${on("#/orders")}" href="#/orders">${t("nav_orders")}</a>
+          <a class="l ${on("#/messages")}" href="#/messages">${t("nav_messages")}</a>`;
+    if(isVendor()) l += `<a class="l ${on("#/vendor")}" href="#/vendor">${t("nav_myshop")}</a>`;
+    if(isAdmin()) l += `<a class="l ${on("#/admin")}" href="#/admin">${t("nav_admin")}</a>`;
+    l += `<a class="l" href="#/" onclick="logout()">${t("nav_logout")}</a>`;
+  } else l += `<a class="l ${on("#/login")}" href="#/login">${t("nav_login")}</a>`;
+  l += `<select class="sel" aria-label="Language" onchange="setLang(this.value)">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===state.lang?"selected":""}>${v}</option>`).join("")}</select>
+        <select class="sel" aria-label="Currency" onchange="setCur(this.value)">${Object.keys(state.rates).map(c=>`<option ${c===state.cur?"selected":""}>${c}</option>`).join("")}</select>`;
+  $("#nav").innerHTML = l;
+}
+
+/* ---------- appels aux fonctions serveur ---------- */
+async function fnCall(name, body){
+  const {data, error} = await sb.functions.invoke(name, {body});
+  if(error){
+    let msg = error.message;
+    try{ const j = await error.context.json(); if(j.error) msg = j.error; }catch(_){}
+    throw new Error(msg);
+  }
+  return data;
+}
+
+/* ---------- authentification ---------- */
+async function loadSession(){
+  const {data:{session}} = await sb.auth.getSession();
+  state.user = session?.user || null; state.profile = null;
+  if(state.user){
+    const {data} = await sb.from("profiles").select("*").eq("id", state.user.id).maybeSingle();
+    state.profile = data;
+  }
+  renderNav();
+}
+async function logout(){ await sb.auth.signOut(); state.user=null; state.profile=null; renderNav(); location.hash="#/"; toast(t("logged_out")); }
+
+function loginPage(mode){
+  const reg = mode === "register";
+  view(`<div class="card pad" style="max-width:460px;margin:20px auto">
+    <h1>${reg?t("reg_title"):t("login_title")}</h1>
+    <form onsubmit="${reg?"doRegister(event)":"doLogin(event)"}">
+      ${reg?`<label>${t("full_name")}</label><input name="full_name" required>
+      <label>${t("phone")}</label><input name="phone">
+      <label>${t("country")}</label><select name="country">${opts(COUNTRIES)}</select>
+      <label>${t("i_am")}</label><select name="role"><option value="client">${t("buyer")}</option><option value="vendor">${t("seller_opt")}</option></select>`:""}
+      <label>${t("email")}</label><input type="email" name="email" required>
+      <label>${t("password")}</label><input type="password" name="password" minlength="6" required>
+      <p style="margin-top:16px"><button class="btn" style="width:100%">${reg?t("signup_btn"):t("login_btn")}</button></p>
+    </form>
+    <p class="mut" style="margin-top:12px;text-align:center">${reg?`${t("have_account")} <a href="#/login"><u>${t("login_title")}</u></a>`:`${t("no_account")} <a href="#/register"><u>${t("reg_title")}</u></a>`}</p>
+  </div>`);
+}
+function doLogin(e){ e.preventDefault(); act(async()=>{
+  const f=new FormData(e.target);
+  const {error}=await sb.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});
+  if(error) throw new Error(t("bad_login"));
+  await loadSession(); toast(t("welcome")); location.hash = isVendor()?"#/vendor":"#/";
+});}
+function doRegister(e){ e.preventDefault(); act(async()=>{
+  const f=new FormData(e.target);
+  const {data,error}=await sb.auth.signUp({email:f.get("email"),password:f.get("password"),
+    options:{data:{full_name:f.get("full_name"),phone:f.get("phone"),country:f.get("country"),role:f.get("role")}}});
+  if(error) throw error;
+  if(!data.session){ toast(t("confirm_email")); location.hash="#/login"; return; }
+  await loadSession(); toast(t("acct_created")); location.hash = isVendor()?"#/vendor":"#/";
+});}
+
+/* ---------- catalogue ---------- */
+function productCard(p){
+  return `<div class="card pc"><a href="#/product/${p.id}"><div class="img">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy">`:"📦"}</div></a>
+    <div class="b"><a href="#/product/${p.id}" class="n">${esc(p.name)}</a>
+    <div class="price">${money(p.price)}</div>
+    <div class="mut">${t("moq")} : ${p.moq} · ${esc(p.shops?.name||"")} ${p.shops?.country?`(${esc(p.shops.country)})`:""}</div>
+    <p style="margin-top:8px"><button class="btn sm" onclick="addToCart('${p.id}')">${t("add_cart")}</button></p></div></div>`;
+}
+function drawGrid(){
+  const {q,cat,country}=state.filters;
+  const list = state.products.filter(p =>
+    (!q || (p.name+" "+(p.description||"")).toLowerCase().includes(q.toLowerCase())) &&
+    (!cat || p.category===cat) && (!country || p.shops?.country===country));
+  $("#grid").innerHTML = list.length ? list.map(productCard).join("") : `<p class="empty" style="grid-column:1/-1">${t("no_product_found")}</p>`;
+}
+function setFilter(k,v){ state.filters[k]=v; drawGrid(); }
+
+async function homePage(){
+  const {data,error}=await sb.from("products").select("*, shops(name,country)").eq("active",true).order("created_at",{ascending:false});
+  if(error) throw error;
+  state.products = data || [];
+  view(`<div class="hero"><h1>${t("hero_title")}</h1><p>${t("hero_sub")}</p></div>
+    <div class="bar">
+      <input placeholder="${esc(t("search_ph"))}" value="${esc(state.filters.q)}" oninput="setFilter('q',this.value)">
+      <select onchange="setFilter('cat',this.value)"><option value="">${t("all_cats")}</option>${opts(CATS,state.filters.cat)}</select>
+      <select onchange="setFilter('country',this.value)"><option value="">${t("all_countries")}</option>${opts(COUNTRIES,state.filters.country)}</select>
+    </div><div class="grid" id="grid"></div>`);
+  drawGrid();
+}
+
+async function shopsPage(){
+  const {data,error}=await sb.from("shops").select("*").eq("status","approved").order("created_at",{ascending:false});
+  if(error) throw error;
+  view(`<h1>${t("nav_shops")}</h1>` + (data.length ? `<div class="grid">${data.map(s=>`
+    <a class="card pad" href="#/shop/${s.id}"><h3>${esc(s.name)}</h3>
+    <p class="mut">${esc([s.city,s.country].filter(Boolean).join(", "))}</p>
+    <p style="margin-top:6px">${esc((s.description||"").slice(0,110))}</p></a>`).join("")}</div>` : `<p class="empty">${t("no_shops")}</p>`));
+}
+async function shopPage(id){
+  const [{data:s},{data:ps}] = await Promise.all([
+    sb.from("shops").select("*").eq("id",id).maybeSingle(),
+    sb.from("products").select("*, shops(name,country)").eq("shop_id",id).eq("active",true).order("created_at",{ascending:false})]);
+  if(!s) return view(`<p class="empty">${t("shop_nf")}</p>`);
+  state.products = ps || [];
+  view(`<div class="card pad" style="margin-bottom:16px"><h1>${esc(s.name)}</h1>
+    <p class="mut">${esc([s.city,s.country].filter(Boolean).join(", "))}</p><p>${esc(s.description||"")}</p>
+    <p style="margin-top:10px"><a class="btn sm" href="#/messages/${s.id}">${t("contact_seller")}</a></p></div>
+    <div class="grid">${state.products.map(productCard).join("") || `<p class="empty">${t("no_products")}</p>`}</div>`);
+}
+async function productPage(id){
+  const {data:p,error}=await sb.from("products").select("*, shops(id,name,country,city)").eq("id",id).maybeSingle();
+  if(error) throw error;
+  if(!p) return view(`<p class="empty">${t("product_nf")}</p>`);
+  state.current = p;
+  const catEntry = CATS.find(c=>c[0]===p.category);
+  view(`<div class="detail"><div class="img">${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:"📦"}</div>
+    <div><h1>${esc(p.name)}</h1><div class="price" style="font-size:1.6rem">${money(p.price)} <span class="mut">${t("per_unit")}</span></div>
+    <p class="mut">${t("moq_long")} : ${p.moq} · ${t("stock")} : ${p.stock} · ${esc(catEntry?t(catEntry[1]):(p.category||""))}</p>
+    <p style="margin:12px 0;white-space:pre-line">${esc(p.description||"")}</p>
+    <p class="mut">${t("seller")} : <a href="#/shop/${p.shops.id}"><u>${esc(p.shops.name)}</u></a> — ${esc([p.shops.city,p.shops.country].filter(Boolean).join(", "))}</p>
+    <div style="display:flex;gap:8px;margin-top:16px;align-items:center;flex-wrap:wrap">
+      <input id="qty" type="number" min="${p.moq}" value="${p.moq}" style="width:110px">
+      <button class="btn" onclick="addToCart('${p.id}',+$('#qty').value)">${t("add_cart")}</button>
+      <a class="btn alt" href="#/messages/${p.shops.id}">${t("contact_seller")}</a></div></div></div>`);
+}
+
+/* ---------- panier & commande ---------- */
+function addToCart(id, qty){
+  const p = state.products.find(x=>x.id===id) || (state.current?.id===id ? state.current : null);
+  if(!p) return toast(t("product_nf"), true);
+  qty = Math.max(p.moq, qty || p.moq);
+  const it = state.cart.find(x=>x.id===id);
+  if(it) it.qty += qty;
+  else state.cart.push({id:p.id,name:p.name,price:Number(p.price),image_url:p.image_url,moq:p.moq,shop_id:p.shop_id||p.shops?.id,shop_name:p.shops?.name||"",qty});
+  saveCart(); toast(t("added"));
+}
+function setQty(id,v){ const it=state.cart.find(x=>x.id===id); if(!it) return; it.qty=Math.max(it.moq,parseInt(v)||it.moq); saveCart(); cartPage(); }
+function removeItem(id){ state.cart=state.cart.filter(x=>x.id!==id); saveCart(); cartPage(); }
+const cartTotalUSD = () => state.cart.reduce((a,i)=>a+i.price*i.qty,0);
+function cartPage(){
+  if(!state.cart.length) return view(`<h1>${t("cart_title")}</h1><p class="empty">${t("cart_empty")} <a href="#/"><u>${t("see_products")}</u></a></p>`);
+  const shops = [...new Set(state.cart.map(i=>i.shop_name))];
+  view(`<h1>${t("cart_title")}</h1><div class="card tw"><table><tr><th>${t("th_product")}</th><th>${t("th_shop")}</th><th>${t("th_price")}</th><th>${t("th_qty")}</th><th>${t("th_total")}</th><th></th></tr>
+    ${state.cart.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.shop_name)}</td><td>${money(i.price)}</td>
+      <td><input type="number" min="${i.moq}" value="${i.qty}" style="width:90px" onchange="setQty('${i.id}',this.value)"></td>
+      <td>${money(i.price*i.qty)}</td><td><button class="btn dng sm" onclick="removeItem('${i.id}')">${t("remove")}</button></td></tr>`).join("")}</table></div>
+    <p class="mut" style="margin-top:8px">${shops.length>1?t("multi_shops",{n:shops.length}):""}</p>
+    <h2>${t("total")} : <span class="price">${money(cartTotalUSD())}</span></h2>
+    <p><a class="btn" href="#/checkout">${t("checkout_btn")}</a></p>`);
+}
+function checkoutPage(){
+  if(!state.cart.length) return location.hash="#/cart";
+  if(!needLogin()) return;
+  const p = state.profile || {};
+  const fallback = !PAYABLE_CURRENCIES.includes(state.cur);
+  view(`<h1>${t("checkout_title")}</h1><div class="row"><div class="card pad"><form onsubmit="placeOrder(event)">
+    <label>${t("recipient")}</label><input name="name" value="${esc(p.full_name)}" required>
+    <label>${t("phone")}</label><input name="phone" value="${esc(p.phone)}" required>
+    <label>${t("country")}</label><select name="country">${opts(COUNTRIES,p.country)}</select>
+    <label>${t("address")}</label><textarea name="address" required></textarea>
+    <label>${t("note_opt")}</label><textarea name="note"></textarea>
+    <label>${t("pay_method")}</label>
+    <label class="opt"><input type="radio" name="pay" value="online" checked> <span>${t("pay_online")}${fallback?`<br><span class="mut">${t("pay_fallback",{amt:fmtCur(cartTotalUSD(),"USD")})}</span>`:""}</span></label>
+    <label class="opt"><input type="radio" name="pay" value="later"> <span>${t("pay_later")}</span></label>
+    <p style="margin-top:14px"><button class="btn">${t("confirm_order")} (${money(cartTotalUSD())})</button></p></form></div>
+    <div class="card pad"><h3>${t("summary")}</h3>${state.cart.map(i=>`<p>${i.qty} × ${esc(i.name)} <span class="mut">— ${money(i.price*i.qty)}</span></p>`).join("")}
+    <p class="mut" style="margin-top:10px">${t("price_note")}</p></div></div>`);
+}
+async function payOrders(ids){
+  const r = await fnCall("create-payment", {order_ids: ids});
+  if(!r?.link) throw new Error(t("err_generic"));
+  location.href = r.link;
+}
+function payNow(id){ act(async()=>{ toast(t("redirecting")); await payOrders([id]); }); }
+function placeOrder(e){ e.preventDefault(); act(async()=>{
+  const f=new FormData(e.target), online = f.get("pay")==="online";
+  const {data,error}=await sb.rpc("place_order",{
+    p_items: state.cart.map(i=>({product_id:i.id,qty:i.qty})),
+    p_name:f.get("name"),p_phone:f.get("phone"),p_address:f.get("address"),p_country:f.get("country"),p_note:f.get("note"),
+    p_currency: state.cur});
+  if(error) throw error;
+  if(!data || !data.length) throw new Error(t("no_valid"));
+  state.cart=[]; saveCart(); toast(t("orders_created",{n:data.length}));
+  if(online){
+    try{ toast(t("redirecting")); await payOrders(data); }
+    catch(err){ location.hash="#/orders"; throw err; }
+  } else location.hash="#/orders";
+});}
+
+/* ---------- retour de paiement (Flutterwave) ---------- */
+function handlePaymentReturn(){
+  const q = new URLSearchParams(location.search);
+  const tx = q.get("tx_ref");
+  if(!tx) return;
+  history.replaceState(null, "", location.pathname + "#/payment/" + encodeURIComponent(tx) + "/" + encodeURIComponent(q.get("status")||""));
+}
+async function paymentPage(tx, st){
+  if(!needLogin()) return;
+  view(`<div class="card pad" style="max-width:520px;margin:30px auto;text-align:center"><p>${t("pay_checking")}</p></div>`);
+  const r = await fnCall("verify-payment", {tx_ref: tx});
+  const s = r?.status;
+  const ok = s === "successful", wait = s === "pending" && st !== "cancelled";
+  view(`<div class="card pad" style="max-width:520px;margin:30px auto;text-align:center">
+    <div style="font-size:3rem">${ok?"✅":wait?"⏳":"❌"}</div>
+    <p style="margin:12px 0 18px">${ok?t("pay_ok"):wait?t("pay_pending"):t("pay_failed")}</p>
+    <a class="btn" href="#/orders">${t("see_orders")}</a>
+    ${wait?` <button class="btn alt" onclick="route()">${t("check_again")}</button>`:""}</div>`);
+}
+
+/* ---------- commandes ---------- */
+function orderCard(o, mode){
+  const canEdit = mode==="seller";
+  const unpaidBuyer = mode==="buyer" && o.payment_status==="unpaid" && o.status!=="cancelled";
+  return `<div class="card pad" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <div><b>${t("order_no")} #${o.id.slice(0,8)}</b> <span class="mut">· ${dt(o.created_at)}</span>
+    ${o.shops?.name?`<div class="mut">${t("shop_label")} : ${esc(o.shops.name)}</div>`:""}</div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="tag ${o.payment_status}">${t(o.payment_status)}</span>
+    ${canEdit?`<select onchange="setOrderStatus('${o.id}',this.value)" style="width:auto">${ORDER_STATUSES.map(k=>`<option value="${k}" ${k===o.status?"selected":""}>${t("st_"+k)}</option>`).join("")}</select>`
+      :`<span class="tag ${o.status}">${t("st_"+o.status)}</span>`}</div></div>
+    <div class="tw"><table style="margin-top:8px">${(o.order_items||[]).map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty} × ${moneyOrder(i.price,o)}</td><td>${moneyOrder(i.qty*i.price,o)}</td></tr>`).join("")}</table></div>
+    <p style="margin-top:6px"><b>${t("total")} : ${moneyOrder(o.total,o)}</b> <span class="mut">(${o.currency})</span></p>
+    <p class="mut">${t("delivery")} : ${esc(o.shipping_name)} · ${esc(o.shipping_phone)} · ${esc(o.shipping_address)} (${esc(o.shipping_country)})</p>
+    ${o.note?`<p class="mut">${t("note")} : ${esc(o.note)}</p>`:""}
+    ${mode==="buyer"?`<p style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${unpaidBuyer?`<button class="btn sm" onclick="payNow('${o.id}')">${t("pay_now")}</button>`:""}<a class="btn alt sm" href="#/messages/${o.shop_id}">${t("write_seller")}</a></p>`:""}</div>`;
+}
+async function ordersPage(){
+  if(!needLogin()) return;
+  const {data,error}=await sb.from("orders").select("*, shops(name), order_items(*)").eq("buyer_id",state.user.id).order("created_at",{ascending:false});
+  if(error) throw error;
+  view(`<h1>${t("my_orders")}</h1>${data.length?data.map(o=>orderCard(o,"buyer")).join(""):`<p class="empty">${t("no_orders")}</p>`}`);
+}
+function setOrderStatus(id,status){ act(async()=>{
+  const {error}=await sb.from("orders").update({status}).eq("id",id); if(error) throw error; toast(t("status_updated"));
+});}
+
+/* ---------- messagerie ---------- */
+function cleanupChannel(){ if(state.channel){ sb.removeChannel(state.channel); state.channel=null; } }
+async function messagesPage(){
+  if(!needLogin()) return;
+  const {data,error}=await sb.from("messages").select("*, shop:shops(name), buyer:profiles!buyer_id(full_name,email)").order("created_at",{ascending:false});
+  if(error) throw error;
+  const convs = new Map();
+  (data||[]).forEach(m=>{ const k=m.shop_id+"|"+m.buyer_id; if(!convs.has(k)) convs.set(k,m); });
+  const list=[...convs.values()];
+  view(`<h1>${t("msgs_title")}</h1>${list.length?`<div class="card">${list.map(m=>{
+    const mine = m.buyer_id===state.user.id;
+    const who = mine ? (m.shop?.name||t("nav_shops")) : (m.buyer?.full_name||m.buyer?.email||t("client"));
+    return `<a href="#/messages/${m.shop_id}/${m.buyer_id}" style="display:block;padding:12px 16px;border-bottom:1px solid var(--line)">
+      <b>${esc(who)}</b> <span class="mut">· ${dt(m.created_at)}</span><div class="mut">${esc(m.body.slice(0,90))}</div></a>`}).join("")}</div>`
+    :`<p class="empty">${t("no_convs")}</p>`}`);
+}
+function msgHTML(m){ const me=m.sender_id===state.user.id; return `<div class="msg ${me?"me":""}" data-id="${m.id}">${esc(m.body)}<small>${dt(m.created_at)}</small></div>`; }
+async function threadPage(shopId, buyerId){
+  if(!needLogin()) return;
+  buyerId = buyerId || state.user.id;
+  const [{data:shop},{data:msgs,error}] = await Promise.all([
+    sb.from("shops").select("name").eq("id",shopId).maybeSingle(),
+    sb.from("messages").select("*").eq("shop_id",shopId).eq("buyer_id",buyerId).order("created_at")]);
+  if(error) throw error;
+  if(!shop && !(msgs||[]).length) return view(`<p class="empty">${t("conv_nf")}</p>`);
+  view(`<p><a href="#/messages" class="mut">${t("back_convs")}</a></p>
+    <h1>${esc(shop?.name||t("conversation"))}</h1>
+    <div class="card"><div class="chat" id="chat">${(msgs||[]).map(msgHTML).join("") || `<p class="mut">${t("first_msg")}</p>`}</div>
+    <form class="chatform" onsubmit="sendMessage(event,'${shopId}','${buyerId}')"><input name="body" placeholder="${esc(t("your_msg"))}" autocomplete="off" required><button class="btn">${t("send")}</button></form></div>`);
+  const chat=$("#chat"); chat.scrollTop=chat.scrollHeight;
+  state.channel = sb.channel("thread-"+shopId+"-"+buyerId)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:`shop_id=eq.${shopId}`},p=>{
+      if(p.new.buyer_id!==buyerId || chat.querySelector(`[data-id="${p.new.id}"]`)) return;
+      chat.insertAdjacentHTML("beforeend",msgHTML(p.new)); chat.scrollTop=chat.scrollHeight;
+    }).subscribe();
+}
+function sendMessage(e,shopId,buyerId){ e.preventDefault(); act(async()=>{
+  const input=e.target.body, body=input.value.trim(); if(!body) return;
+  const {data,error}=await sb.from("messages").insert({shop_id:shopId,buyer_id:buyerId,sender_id:state.user.id,body}).select().single();
+  if(error) throw error; input.value="";
+  const chat=$("#chat"); if(!chat.querySelector(`[data-id="${data.id}"]`)){ chat.insertAdjacentHTML("beforeend",msgHTML(data)); chat.scrollTop=chat.scrollHeight; }
+});}
+
+/* ---------- espace vendeur ---------- */
+async function uploadImage(file){
+  const path=`${state.user.id}/${Date.now()}-${file.name.replace(/[^\w.-]/g,"_")}`;
+  const {error}=await sb.storage.from("images").upload(path,file);
+  if(error) throw error;
+  return sb.storage.from("images").getPublicUrl(path).data.publicUrl;
+}
+async function vendorPage(tab){
+  if(!needLogin()) return;
+  if(!isVendor()) return view(`<p class="empty">${t("vendor_only")}</p>`);
+  tab = tab || "shop";
+  const {data:shop}=await sb.from("shops").select("*").eq("owner_id",state.user.id).order("created_at").limit(1).maybeSingle();
+  const tabs=`<div class="tabs"><a class="${tab==="shop"?"on":""}" href="#/vendor/shop">${t("nav_myshop")}</a>
+    <a class="${tab==="products"?"on":""}" href="#/vendor/products">${t("tab_products")}</a>
+    <a class="${tab==="orders"?"on":""}" href="#/vendor/orders">${t("tab_orders_recv")}</a></div>`;
+  if(!shop){
+    return view(`<h1>${t("open_shop")}</h1><div class="card pad" style="max-width:560px">${shopForm(null)}</div>`);
+  }
+  if(tab==="shop"){
+    return view(`<h1>${t("vendor_space")}</h1>${tabs}<p style="margin-bottom:12px">${t("status_lbl")} : <span class="tag ${shop.status}">${t(shop.status)}</span>
+      ${shop.status==="pending"?`<span class="mut"> — ${t("pending_note")}</span>`:""}</p>
+      <div class="card pad" style="max-width:560px">${shopForm(shop)}</div>`);
+  }
+  if(tab==="products"){
+    const {data:ps}=await sb.from("products").select("*").eq("shop_id",shop.id).order("created_at",{ascending:false});
+    state.vendorProducts = ps || [];
+    const e=state.editProduct;
+    return view(`<h1>${t("my_products")}</h1>${tabs}<div class="row"><div class="card pad"><h3>${e?t("edit_product"):t("new_product")}</h3>
+      <form onsubmit="saveProduct(event,'${shop.id}')">
+      <label>${t("name")}</label><input name="name" value="${esc(e?.name)}" required>
+      <label>${t("description")}</label><textarea name="description">${esc(e?.description)}</textarea>
+      <div class="row" style="gap:10px"><div><label>${t("price_usd")}</label><input name="price" type="number" step="0.01" min="0" value="${e?.price??""}" required></div>
+      <div><label>${t("moq_long")}</label><input name="moq" type="number" min="1" value="${e?.moq??1}" required></div>
+      <div><label>${t("stock")}</label><input name="stock" type="number" min="0" value="${e?.stock??0}" required></div></div>
+      <label>${t("category")}</label><select name="category">${opts(CATS,e?.category)}</select>
+      <label>${t("photo_file")}</label><input type="file" name="file" accept="image/*">
+      <label>${t("or_link")}</label><input name="image_url" value="${esc(e?.image_url)}">
+      <label class="opt"><input type="checkbox" name="active" ${(e?.active??true)?"checked":""}> <span>${t("visible")}</span></label>
+      <p style="margin-top:14px"><button class="btn">${e?t("save"):t("add")}</button>
+      ${e?`<button type="button" class="btn alt" onclick="state.editProduct=null;route()">${t("cancel")}</button>`:""}</p></form></div>
+      <div class="card tw" style="flex:2"><table><tr><th>${t("th_product")}</th><th>${t("th_price")}</th><th>${t("stock")}</th><th></th></tr>
+      ${(ps||[]).map(p=>`<tr><td>${esc(p.name)} ${p.active?"":`<span class="tag">${t("hidden")}</span>`}</td><td>${money(p.price)}</td><td>${p.stock}</td>
+        <td style="white-space:nowrap"><button class="btn alt sm" onclick="editProduct('${p.id}')">${t("edit")}</button>
+        <button class="btn dng sm" onclick="deleteProduct('${p.id}')">${t("del")}</button></td></tr>`).join("")||`<tr><td colspan="4" class="empty">${t("no_products")}</td></tr>`}</table></div></div>`);
+  }
+  if(tab==="orders"){
+    const {data:os}=await sb.from("orders").select("*, order_items(*)").eq("shop_id",shop.id).order("created_at",{ascending:false});
+    return view(`<h1>${t("tab_orders_recv")}</h1>${tabs}${os.length?os.map(o=>orderCard(o,"seller")).join(""):`<p class="empty">${t("no_orders")}</p>`}`);
+  }
+}
+function shopForm(s){
+  return `<form onsubmit="saveShop(event,${s?`'${s.id}'`:"null"})">
+    <label>${t("shop_name")}</label><input name="name" value="${esc(s?.name)}" required>
+    <label>${t("description")}</label><textarea name="description">${esc(s?.description)}</textarea>
+    <label>${t("country")}</label><select name="country">${opts(COUNTRIES,s?.country)}</select>
+    <label>${t("city")}</label><input name="city" value="${esc(s?.city)}">
+    <p style="margin-top:14px"><button class="btn">${s?t("save"):t("create_shop")}</button></p></form>`;
+}
+function saveShop(e,id){ e.preventDefault(); act(async()=>{
+  const f=Object.fromEntries(new FormData(e.target));
+  const row={name:f.name,description:f.description,country:f.country,city:f.city};
+  const q = id ? sb.from("shops").update(row).eq("id",id) : sb.from("shops").insert({...row,owner_id:state.user.id});
+  const {error}=await q; if(error) throw error;
+  toast(id?t("shop_updated"):t("shop_created")); route();
+});}
+function editProduct(id){ state.editProduct=(state.vendorProducts||[]).find(p=>p.id===id)||null; route(); }
+function saveProduct(e,shopId){ e.preventDefault(); act(async()=>{
+  const fd=new FormData(e.target), f=Object.fromEntries(fd);
+  let image_url=f.image_url||null;
+  const file=fd.get("file"); if(file && file.size) image_url=await uploadImage(file);
+  const row={name:f.name,description:f.description,price:+f.price,moq:+f.moq,stock:+f.stock,category:f.category,image_url,active:fd.has("active")};
+  const id=state.editProduct?.id;
+  const {error}= id ? await sb.from("products").update(row).eq("id",id) : await sb.from("products").insert({...row,shop_id:shopId});
+  if(error) throw error;
+  state.editProduct=null; toast(id?t("product_edited"):t("product_added")); route();
+});}
+function deleteProduct(id){ if(!confirm(t("confirm_del_product"))) return; act(async()=>{
+  const {error}=await sb.from("products").delete().eq("id",id); if(error) throw error; toast(t("product_deleted")); route();
+});}
+
+/* ---------- administration ---------- */
+async function adminPage(tab){
+  if(!needLogin()) return;
+  if(!isAdmin()) return view(`<p class="empty">${t("admin_only")}</p>`);
+  tab = tab || "stats";
+  const tabs=`<div class="tabs">${[["stats","tab_stats"],["shops","nav_shops"],["users","tab_users"],["orders","nav_orders"],["payments","tab_payments"],["rates","tab_rates"]]
+    .map(([k,v])=>`<a class="${tab===k?"on":""}" href="#/admin/${k}">${t(v)}</a>`).join("")}</div>`;
+  if(tab==="stats"){
+    const c=async tb=>(await sb.from(tb).select("id",{count:"exact",head:true})).count||0;
+    const pend=(await sb.from("shops").select("id",{count:"exact",head:true}).eq("status","pending")).count||0;
+    const [u,s,p,o]=await Promise.all([c("profiles"),c("shops"),c("products"),c("orders")]);
+    return view(`<h1>${t("admin_title")}</h1>${tabs}<div class="stats">
+      <div class="stat"><b>${u}</b>${t("tab_users")}</div><div class="stat"><b>${s}</b>${t("nav_shops")}</div>
+      <div class="stat"><b>${pend}</b>${t("stat_pending")}</div><div class="stat"><b>${p}</b>${t("tab_products")}</div><div class="stat"><b>${o}</b>${t("nav_orders")}</div></div>`);
+  }
+  if(tab==="shops"){
+    const {data}=await sb.from("shops").select("*, owner:profiles!owner_id(full_name,email)").order("created_at",{ascending:false});
+    return view(`<h1>${t("nav_shops")}</h1>${tabs}<div class="card tw"><table><tr><th>${t("th_shop")}</th><th>${t("th_owner")}</th><th>${t("country")}</th><th>${t("status_lbl")}</th><th></th></tr>
+      ${data.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.owner?.full_name||"")}<div class="mut">${esc(s.owner?.email||"")}</div></td><td>${esc(s.country||"")}</td>
+      <td><span class="tag ${s.status}">${t(s.status)}</span></td><td style="white-space:nowrap">
+      ${s.status!=="approved"?`<button class="btn ok sm" onclick="setShopStatus('${s.id}','approved')">${t("approve")}</button>`:""}
+      ${s.status!=="suspended"?`<button class="btn alt sm" onclick="setShopStatus('${s.id}','suspended')">${t("suspend")}</button>`:""}
+      <button class="btn dng sm" onclick="deleteShop('${s.id}')">${t("del")}</button></td></tr>`).join("")||`<tr><td colspan="5" class="empty">${t("no_shops")}</td></tr>`}</table></div>`);
+  }
+  if(tab==="users"){
+    const {data}=await sb.from("profiles").select("*").order("created_at",{ascending:false});
+    const roleLbl = {client:t("client"),vendor:t("seller"),admin:t("nav_admin")};
+    return view(`<h1>${t("tab_users")}</h1>${tabs}<div class="card tw"><table><tr><th>${t("name")}</th><th>${t("email")}</th><th>${t("country")}</th><th>${t("th_role")}</th><th>${t("th_joined")}</th></tr>
+      ${data.map(u=>`<tr><td>${esc(u.full_name||"")}</td><td>${esc(u.email||"")}</td><td>${esc(u.country||"")}</td>
+      <td><select style="width:auto" onchange="setRole('${u.id}',this.value)" ${u.id===state.user.id?"disabled":""}>
+      ${ROLES.map(k=>`<option value="${k}" ${k===u.role?"selected":""}>${roleLbl[k]}</option>`).join("")}</select></td><td>${dt(u.created_at)}</td></tr>`).join("")}</table></div>`);
+  }
+  if(tab==="orders"){
+    const {data}=await sb.from("orders").select("*, shops(name), order_items(*)").order("created_at",{ascending:false}).limit(100);
+    return view(`<h1>${t("all_orders")}</h1>${tabs}${data.length?data.map(o=>orderCard(o,"seller")).join(""):`<p class="empty">${t("no_orders")}</p>`}`);
+  }
+  if(tab==="payments"){
+    const {data}=await sb.from("payments").select("*, buyer:profiles!buyer_id(email)").order("created_at",{ascending:false}).limit(100);
+    return view(`<h1>${t("tab_payments")}</h1>${tabs}<div class="card tw"><table><tr><th>${t("th_ref")}</th><th>${t("buyer")}</th><th>${t("th_amount")}</th><th>${t("status_lbl")}</th><th>${t("th_date")}</th></tr>
+      ${(data||[]).map(p=>`<tr><td>${esc(p.tx_ref)}</td><td>${esc(p.buyer?.email||"")}</td><td>${fmtCur(p.amount,p.currency)}</td>
+      <td><span class="tag ${p.status}">${t(p.status)}</span></td><td>${dt(p.created_at)}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">—</td></tr>`}</table></div>`);
+  }
+  if(tab==="rates"){
+    const {data}=await sb.from("currency_rates").select("*").order("code");
+    return view(`<h1>${t("tab_rates")}</h1>${tabs}<p class="mut" style="margin-bottom:10px">${t("rates_help")}</p>
+      <form class="card pad" style="max-width:480px" onsubmit="saveRates(event)"><table><tr><th>${t("th_currency")}</th><th>${t("th_rate")}</th></tr>
+      ${(data||[]).map(r=>`<tr><td><b>${r.code}</b></td><td><input name="${r.code}" type="number" step="any" min="0.000001" value="${r.per_usd}" ${r.code==="USD"?"disabled":""}></td></tr>`).join("")}</table>
+      <p style="margin-top:12px"><button class="btn">${t("save")}</button></p></form>`);
+  }
+}
+function setShopStatus(id,status){ act(async()=>{ const {error}=await sb.from("shops").update({status}).eq("id",id); if(error) throw error; toast(t("shop_status_ok")); route(); });}
+function deleteShop(id){ if(!confirm(t("confirm_del_shop"))) return; act(async()=>{ const {error}=await sb.from("shops").delete().eq("id",id); if(error) throw error; toast(t("shop_deleted")); route(); });}
+function setRole(id,role){ act(async()=>{ const {error}=await sb.from("profiles").update({role}).eq("id",id); if(error) throw error; toast(t("role_changed")); });}
+function saveRates(e){ e.preventDefault(); act(async()=>{
+  const f=new FormData(e.target);
+  for(const [code,v] of f.entries()){
+    const {error}=await sb.from("currency_rates").update({per_usd:+v,updated_at:new Date().toISOString()}).eq("code",code);
+    if(error) throw error;
+  }
+  await loadRates(); renderNav(); toast(t("rates_saved")); route();
+});}
+
+/* ---------- routeur ---------- */
+async function route(){
+  cleanupChannel(); renderNav();
+  const [,p1,p2,p3]=(location.hash.slice(1)||"/").split("/");
+  await act(async()=>{
+    switch(p1){
+      case "": return homePage();
+      case "shops": return shopsPage();
+      case "shop": return shopPage(p2);
+      case "product": return productPage(p2);
+      case "cart": return cartPage();
+      case "checkout": return checkoutPage();
+      case "orders": return ordersPage();
+      case "payment": return paymentPage(decodeURIComponent(p2||""), decodeURIComponent(p3||""));
+      case "messages": return p2 ? threadPage(p2,p3) : messagesPage();
+      case "vendor": return vendorPage(p2);
+      case "admin": return adminPage(p2);
+      case "login": return loginPage("login");
+      case "register": return loginPage("register");
+      default: return view(`<p class="empty">${t("not_found")} <a href="#/"><u>${t("nav_home")}</u></a></p>`);
+    }
+  });
+}
+
+function setupPage(){
+  renderNav();
+  view(`<div class="card pad" style="max-width:640px;margin:20px auto"><h1>${t("setup_title")}</h1><p>${t("setup_body")}</p></div>`);
+}
+
+window.addEventListener("hashchange", route);
+applyLang();
+if(!configured){ setupPage(); }
+else {
+  handlePaymentReturn();
+  loadRates().then(loadSession).then(route);
+  sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT"||ev==="SIGNED_IN") setTimeout(()=>loadSession(),0); });
+}
+</script>
+</body>
+</html>
