@@ -69,6 +69,7 @@ footer{padding-bottom:90px!important;text-align:center;color:var(--mut);font-siz
 .bottom{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0d0d12;z-index:30}
 .bottom a{flex:1;text-align:center;color:#fff;padding:7px 2px;font-size:.72rem}.bottom a i{display:block;font-style:normal;font-size:1.25rem}
 .bottom a.on{background:var(--blue)}#toast{bottom:80px}
+.sitelogo{height:36px;width:36px;border-radius:8px;object-fit:contain;background:#fff;vertical-align:middle;margin-inline-end:8px}
 .slogo{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--blue);vertical-align:middle;margin-inline-end:10px}
 #callbox{position:fixed;left:12px;right:12px;bottom:80px;z-index:50;background:#fff;border:2px solid var(--blue);border-radius:var(--r);padding:14px;text-align:center;max-width:420px;margin:auto}
 .thumb{width:100%;margin-top:8px;border-radius:var(--r)}
@@ -94,6 +95,9 @@ const CONTACT_EMAIL = "assalamgroupe8@gmail.com";
 // Devises que Flutterwave peut débiter. Les autres devises (CNY, AED) sont débitées en USD.
 // Vérifiez la liste dans votre tableau de bord Flutterwave et gardez la même liste dans la fonction create-payment.
 const PAYABLE_CURRENCIES = ["USD","EUR","XOF"];
+// Paiement en ligne : passez à true seulement après avoir activé Flutterwave
+// (fonctions create-payment et verify-payment déployées dans Supabase).
+const ONLINE_PAYMENT = false;
 
 const configured = !SUPABASE_URL.startsWith("VOTRE") && !SUPABASE_ANON_KEY.startsWith("VOTRE");
 const sb = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -347,6 +351,47 @@ K('call_end','Appel terminé','Call ended','Llamada finalizada','通话结束','
 K('call_taken','Appel déjà pris ou expiré','Call already taken or expired','Llamada ya atendida o caducada','通话已被接听或已过期','المكالمة مأخوذة أو انتهت');
 K('call_fail','Connexion impossible sur ce réseau','Cannot connect on this network','No se puede conectar en esta red','此网络无法接通','تعذر الاتصال على هذه الشبكة');
 K('mic','Autorisez le micro pour appeler','Allow the microphone to call','Permite el micrófono para llamar','请允许使用麦克风','اسمح باستخدام الميكروفون');
+K("nav_support","Service client","Customer service","Atención al cliente","客户服务","خدمة العملاء");
+K("nav_transit","Transitaires","Freight forwarders","Transitarios","货运代理","وكلاء الشحن");
+K("n_ticket","Nouvelle demande au service client","New customer service request","Nueva solicitud de atención","新的客服请求","طلب جديد لخدمة العملاء");
+K("n_reply","Réponse du service client","Customer service reply","Respuesta del servicio de atención","客服已回复","رد من خدمة العملاء");
+K("n_transit","Nouveau transitaire à valider","New forwarder to approve","Nuevo transitario por aprobar","新货代待审核","وكيل شحن جديد بانتظار الموافقة");
+K("n_shipment","Nouvelle expédition confiée","New shipment assigned","Nuevo envío asignado","新的货运任务","شحنة جديدة مسندة إليك");
+K("subject","Sujet","Subject","Asunto","主题","الموضوع");
+K("your_request","Votre demande","Your request","Tu solicitud","您的问题","طلبك");
+K("req_sent","Demande envoyée au service client","Request sent to customer service","Solicitud enviada","请求已发送","تم إرسال طلبك");
+K("reply","Réponse","Reply","Respuesta","回复","الرد");
+K("login_to_write","Connectez-vous pour écrire au service client.","Log in to write to customer service.","Inicia sesión para escribir al servicio de atención.","请登录后联系客服。","سجّل الدخول لمراسلة خدمة العملاء.");
+K("delivery_methods","Moyens de livraison","Delivery methods","Métodos de envío","配送方式","طرق الشحن");
+K("details","Détails (tarif, délai)","Details (rate, lead time)","Detalles (tarifa, plazo)","详情（费用、时效）","التفاصيل (السعر والمدة)");
+K("delivery_choice","Moyen de livraison","Delivery method","Método de envío","配送方式","طريقة الشحن");
+K("delivery_note","Les frais de livraison ne sont pas inclus dans le total.","Shipping costs are not included in the total.","Los gastos de envío no están incluidos en el total.","总价不含运费。","رسوم الشحن غير مشمولة في المجموع.");
+K("no_forwarder","Sans transitaire","No forwarder","Sin transitario","不使用货代","بدون وكيل شحن");
+K("forwarder","Transitaire","Forwarder","Transitario","货代","وكيل الشحن");
+K("join_transit","Devenir transitaire","Join as a forwarder","Ser transitario","加入货运代理","انضم كوكيل شحن");
+K("my_transit","Mon espace transitaire","My forwarder area","Mi espacio de transitario","我的货代中心","منطقة وكيل الشحن");
+K("company","Nom de l'entreprise","Company name","Nombre de la empresa","公司名称","اسم الشركة");
+K("routes","Trajets desservis (ex. Chine → Niger)","Routes served (e.g. China → Niger)","Rutas (ej. China → Níger)","运输路线（如：中国 → 尼日尔）","الخطوط (مثال: الصين ← النيجر)");
+K("modes","Modes de transport","Transport modes","Modos de transporte","运输方式","وسائل النقل");
+K("rates_info","Tarifs et délais","Rates and lead times","Tarifas y plazos","费用和时效","الأسعار والمدد");
+K("transit_pending","Votre demande attend la validation de l'administrateur.","Your application is awaiting admin approval.","Tu solicitud espera la aprobación del administrador.","您的申请正在等待管理员审核。","طلبك بانتظار موافقة المسؤول.");
+K("no_transit","Aucun transitaire pour le moment.","No forwarders yet.","Aún no hay transitarios.","暂无货代。","لا يوجد وكلاء شحن حالياً.");
+K("shipments","Expéditions confiées","Assigned shipments","Envíos asignados","分配给我的货运","الشحنات المسندة");
+K("no_shipments","Aucune expédition pour le moment.","No shipments yet.","Aún no hay envíos.","暂无货运任务。","لا توجد شحنات حالياً.");
+K("tab_settings","Réglages","Settings","Ajustes","设置","الإعدادات");
+K("site_logo","Logo du site","Site logo","Logotipo del sitio","网站标志","شعار الموقع");
+K("wa_support","Numéro WhatsApp du service client (avec indicatif)","Customer service WhatsApp number (with country code)","WhatsApp de atención (con prefijo)","客服 WhatsApp 号码（含区号）","رقم واتساب لخدمة العملاء (مع رمز الدولة)");
+K("priority","Priorité","Priority","Prioridad","优先级","الأولوية");
+K("p_0","Normale","Normal","Normal","普通","عادية");
+K("p_1","Prioritaire","Priority","Prioritaria","优先","أولوية");
+K("p_2","Top","Top","Top","置顶","الأعلى");
+K("featured","À la une","Featured","Destacada","推荐","مميز");
+K("share_shop","Partager la boutique","Share the shop","Compartir la tienda","分享店铺","شارك المتجر");
+K("n_delivered","Livraison à valider","Delivery to approve","Entrega por validar","待确认送达","تسليم بانتظار التأكيد");
+K("validate_delivery","✅ Valider la livraison","✅ Approve delivery","✅ Validar entrega","✅ 确认送达","✅ تأكيد التسليم");
+K("confirm_validate","Valider ? La commande disparaîtra pour l'acheteur, la boutique et le transitaire.","Approve? The order will disappear for the buyer, shop and forwarder.","¿Validar? El pedido desaparecerá para el comprador, la tienda y el transitario.","确认？订单将从买家、店铺和货代处移除。","تأكيد؟ سيختفي الطلب لدى المشتري والمتجر ووكيل الشحن.");
+K("history","Historique","History","Historial","历史记录","السجل");
+K("mark_delivered","Marquer livrée","Mark as delivered","Marcar como entregado","标记为已送达","تحديد كمسلّم");
 L.setup_title = {fr:"Configuration requise", en:"Setup required"};
 L.setup_body = {fr:"Le site est prêt mais n'est pas encore relié à sa base de données. Exécutez schema.sql dans Supabase, puis remplacez VOTRE_URL_SUPABASE et VOTRE_CLE_ANON dans index.html (guide : README.md).",
                 en:"The site is ready but not yet connected to its database. Run schema.sql in Supabase, then replace VOTRE_URL_SUPABASE and VOTRE_CLE_ANON in index.html (guide: README.md)."};
@@ -365,7 +410,8 @@ const state = {
   filters:{q:"",cat:"",country:""},
   lang: localStorage.getItem("sama_lang") || (LANGS[(navigator.language||"fr").slice(0,2)] ? (navigator.language||"fr").slice(0,2) : "fr"),
   cur: localStorage.getItem("sama_cur") || "USD",
-  rates: JSON.parse(JSON.stringify(DEFAULT_RATES))
+  rates: JSON.parse(JSON.stringify(DEFAULT_RATES)),
+  settings:{}
 };
 
 function t(key, vars){
@@ -407,13 +453,17 @@ async function loadRates(){
   }
   if(!state.rates[state.cur]) state.cur = "USD";
 }
+async function loadSettings(){
+  const {data}=await sb.from("platform_settings").select("*").maybeSingle();
+  state.settings=data||{};
+}
 function setCur(c){ state.cur = c; localStorage.setItem("sama_cur", c); renderNav(); route(); }
 
 /* ---------- langues ---------- */
 function applyLang(){
   document.documentElement.lang = state.lang;
   document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
-  $("#foot").innerHTML = `© SAMA-CHINA MARKET · ${t("contact")} : <a href="mailto:${CONTACT_EMAIL}"><u>${CONTACT_EMAIL}</u></a>`;
+  $("#foot").innerHTML = `© SAMA-CHINA MARKET · ${t("contact")} : <a href="mailto:${CONTACT_EMAIL}"><u>${CONTACT_EMAIL}</u></a> · <a href="#/support"><u>${t("nav_support")}</u></a> · <a href="#/transit"><u>${t("nav_transit")}</u></a>`;
 }
 function setLang(l){ state.lang = l; localStorage.setItem("sama_lang", l); applyLang(); renderNav(); route(); }
 
@@ -421,7 +471,8 @@ function setLang(l){ state.lang = l; localStorage.setItem("sama_lang", l); apply
 function renderNav(){
   const h = location.hash || "#/";
   const on = p => h.startsWith(p) && (p!=="#/" || h==="#/") ? "on" : "";
-  $("#nav").innerHTML = `<a class="logo" href="#/">SAMA-CHINA <b>MARKET</b></a>
+  $("#nav").innerHTML = `<a class="logo" href="#/">${state.settings.logo_url?`<img class="sitelogo" src="${esc(state.settings.logo_url)}" alt="">`:""}SAMA-CHINA <b>MARKET</b></a>
+    <a class="l" href="#/transit" aria-label="${t("nav_transit")}">🚚</a><a class="l" href="#/support" aria-label="${t("nav_support")}">🎧</a>
     ${state.user?`<a class="l" href="#/notifications" aria-label="${t("nav_notif")}">🔔${state.unread?`<span class="badge">${state.unread}</span>`:""}</a>`:""}
     <select class="sel" aria-label="Language" onchange="setLang(this.value)">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===state.lang?"selected":""}>${v}</option>`).join("")}</select>
     <select class="sel" aria-label="Currency" onchange="setCur(this.value)">${Object.keys(state.rates).map(c=>`<option ${c===state.cur?"selected":""}>${c}</option>`).join("")}</select>`;
@@ -461,7 +512,7 @@ async function accountPage(){
   const {data:b}=await sb.from("birthdates").select("birth_date").eq("user_id",state.user.id).maybeSingle();
   const [{data:ms},{data:aff}]=await Promise.all([sb.rpc("my_shop_memberships"),sb.rpc("affiliate_report")]);
   const mine=(aff||[]).filter(a=>a.email===p.email);
-  view(`<h1>${t("nav_account")}</h1><div class="tabs"><a href="#/orders">📦 ${t("nav_orders")}</a><a href="#/notifications">🔔 ${t("nav_notif")}</a>
+  view(`<h1>${t("nav_account")}</h1><div class="tabs"><a href="#/orders">📦 ${t("nav_orders")}</a><a href="#/notifications">🔔 ${t("nav_notif")}</a><a href="#/support">🎧 ${t("nav_support")}</a><a href="#/transit/space">🚚 ${t("my_transit")}</a>
     ${isVendor()||(ms||[]).some(m=>m.accepted)?`<a href="#/vendor">🏬 ${t("nav_myshop")}</a>`:""}${isAdmin()?`<a href="#/admin">⚙️ ${t("nav_admin")}</a>`:""}</div>
     ${(ms||[]).filter(m=>!m.accepted).map(m=>`<div class="card pad" style="max-width:520px;margin-bottom:12px"><b>${esc(m.name)}</b> <button class="btn sm" onclick="acceptInvite('${m.shop_id}')">${t("accept")}</button></div>`).join("")}
     ${mine.length?`<div class="card pad" style="max-width:520px;margin-bottom:12px"><h3>${t("aff_earn")}</h3>${mine.map(a=>`<p>${money(a.amount)} <span class="tag ${a.paid?"paid":"unpaid"}">${t(a.paid?"paid":"pending")}</span> <span class="mut">${dt(a.created_at)}</span></p>`).join("")}</div>`:""}
@@ -513,7 +564,7 @@ function loginPage(mode){
       ${reg?`<label>${t("full_name")}</label><input name="full_name" required>
       <label>${t("phone")}</label><input name="phone">
       <label>${t("country")}</label><select name="country">${opts(COUNTRIES)}</select>
-      <label>${t("i_am")}</label><select name="role"><option value="client">${t("buyer")}</option><option value="vendor">${t("seller_opt")}</option></select>`:""}
+      <label>${t("i_am")}</label><select name="role"><option value="client">${t("buyer")}</option><option value="vendor">${t("seller_opt")}</option><option value="forwarder">${t("forwarder")}</option></select>`:""}
       <label>${t("email")}</label><input type="email" name="email" required>
       <label>${t("password")}</label><input type="password" name="password" minlength="6" required>
       <p style="margin-top:16px"><button class="btn" style="width:100%">${reg?t("signup_btn"):t("login_btn")}</button></p>
@@ -530,16 +581,17 @@ function doLogin(e){ e.preventDefault(); act(async()=>{
 function doRegister(e){ e.preventDefault(); act(async()=>{
   const f=new FormData(e.target);
   const {data,error}=await sb.auth.signUp({email:f.get("email"),password:f.get("password"),
-    options:{data:{full_name:f.get("full_name"),phone:f.get("phone"),country:f.get("country"),role:f.get("role")}}});
+    options:{data:{full_name:f.get("full_name"),phone:f.get("phone"),country:f.get("country"),role:f.get("role")==="forwarder"?"client":f.get("role")}}});
   if(error) throw error;
   if(!data.session){ toast(t("confirm_email")); location.hash="#/login"; return; }
-  await loadSession(); toast(t("acct_created")); location.hash = isVendor()?"#/vendor":"#/";
+  await loadSession(); toast(t("acct_created")); location.hash = f.get("role")==="forwarder"?"#/transit/space":isVendor()?"#/vendor":"#/";
 });}
 
 /* ---------- catalogue ---------- */
 const GRADES=["standard","bronze","silver","gold","verified"];
 const logoImg = s => s.logo_url?`<img class="slogo" src="${esc(s.logo_url)}" alt="">`:"";
-const gradeTag = s => s.grade && s.grade!=="standard" ? `<span class="tag approved">★ ${t("g_"+s.grade)}</span>` : "";
+const gradeTag = s => (s.priority>0?`<span class="tag pending">📌 ${t("featured")}</span> `:"") + (s.grade && s.grade!=="standard" ? `<span class="tag approved">★ ${t("g_"+s.grade)}</span>` : "");
+const byPriority = (list, get) => list.sort((a,b)=>(get(b)||0)-(get(a)||0));
 function productCard(p){
   return `<div class="card pc"><a href="#/product/${p.id}"><div class="img">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy">`:"📦"}</div></a>
     <div class="b"><a href="#/product/${p.id}" class="n">${esc(p.name)}</a>
@@ -557,9 +609,9 @@ function drawGrid(){
 function setFilter(k,v){ state.filters[k]=v; drawGrid(); }
 
 async function homePage(){
-  const {data,error}=await sb.from("products").select("*, shops(name,country)").eq("active",true).order("created_at",{ascending:false});
+  const {data,error}=await sb.from("products").select("*, shops(*)").eq("active",true).order("created_at",{ascending:false});
   if(error) throw error;
-  state.products = data || [];
+  state.products = byPriority(data || [], p=>p.shops?.priority);
   view(`<div class="hero"><h1>${t("hero_title")}</h1><p>${t("hero_sub")}</p></div>
     <div class="bar">
       <input placeholder="${esc(t("search_ph"))}" value="${esc(state.filters.q)}" oninput="setFilter('q',this.value)">
@@ -572,6 +624,7 @@ async function homePage(){
 async function shopsPage(){
   const {data,error}=await sb.from("shops").select("*").eq("status","approved").order("created_at",{ascending:false});
   if(error) throw error;
+  byPriority(data, x=>x.priority);
   view(`<h1>${t("nav_shops")}</h1>` + (data.length ? `<div class="grid">${data.map(s=>`
     <a class="card pad" href="#/shop/${s.id}">${logoImg(s)}<h3>${esc(s.name)}</h3>${gradeTag(s)}
     <p class="mut">${esc([s.city,s.country].filter(Boolean).join(", "))}</p>
@@ -585,7 +638,7 @@ async function shopPage(id){
   state.products = ps || [];
   view(`<div class="card pad" style="margin-bottom:16px"><h1>${logoImg(s)}${esc(s.name)} ${gradeTag(s)}</h1>
     <p class="mut">${esc([s.city,s.country].filter(Boolean).join(", "))}</p><p>${esc(s.description||"")}</p>
-    <p style="margin-top:10px"><a class="btn sm" href="#/messages/${s.id}">${t("contact_seller")}</a> <button class="btn alt sm" onclick="startCall('${s.id}')">${t("call")}</button></p></div>
+    <p style="margin-top:10px"><a class="btn sm" href="#/messages/${s.id}">${t("contact_seller")}</a> <button class="btn alt sm" onclick="startCall('${s.id}')">${t("call")}</button> <button class="btn alt sm" onclick="shareShop('${s.id}')">🔗 ${t("share_shop")}</button></p></div>
     <div class="grid">${state.products.map(productCard).join("") || `<p class="empty">${t("no_products")}</p>`}</div>`);
 }
 async function productPage(id){
@@ -631,21 +684,27 @@ function cartPage(){
     <h2>${t("total")} : <span class="price">${money(cartTotalUSD())}</span></h2>
     <p><a class="btn" href="#/checkout">${t("checkout_btn")}</a></p>`);
 }
-function checkoutPage(){
+async function checkoutPage(){
   if(!state.cart.length) return location.hash="#/cart";
   if(!needLogin()) return;
   const p = state.profile || {};
   const fallback = !PAYABLE_CURRENCIES.includes(state.cur);
+  const [{data:dm},{data:fw}]=await Promise.all([
+    sb.from("delivery_methods").select("*").eq("active",true).order("created_at"),
+    sb.from("forwarders").select("*").eq("status","approved").order("company")]);
   view(`<h1>${t("checkout_title")}</h1><div class="row"><div class="card pad"><form onsubmit="placeOrder(event)">
     <label>${t("recipient")}</label><input name="name" value="${esc(p.full_name)}" required>
     <label>${t("phone")}</label><input name="phone" value="${esc(p.phone)}" required>
     <label>${t("country")}</label><select name="country">${opts(COUNTRIES,p.country)}</select>
     <label>${t("address")}</label><textarea name="address" required></textarea>
     <label>${t("note_opt")}</label><textarea name="note"></textarea>
+    ${dm?.length?`<label>${t("delivery_choice")}</label><select name="method" required>${dm.map(m=>`<option value="${m.id}">${esc(m.name)}${m.details?" · "+esc(m.details):""}</option>`).join("")}</select>
+    <p class="mut">${t("delivery_note")}</p>`:""}
+    ${fw?.length?`<label>${t("forwarder")} (<a href="#/transit"><u>${t("nav_transit")}</u></a>)</label><select name="forwarder"><option value="">${t("no_forwarder")}</option>${fw.map(x=>`<option value="${x.id}">${esc(x.company)} · ${esc(x.routes)}</option>`).join("")}</select>`:""}
     <label>${t("promo")}</label><input name="promo" autocomplete="off">
     <label>${t("pay_method")}</label>
-    <label class="opt"><input type="radio" name="pay" value="online" checked> <span>${t("pay_online")}${fallback?`<br><span class="mut">${t("pay_fallback",{amt:fmtCur(cartTotalUSD(),"USD")})}</span>`:""}</span></label>
-    <label class="opt"><input type="radio" name="pay" value="later"> <span>${t("pay_later")}</span></label>
+    ${ONLINE_PAYMENT?`<label class="opt"><input type="radio" name="pay" value="online" checked> <span>${t("pay_online")}${fallback?`<br><span class="mut">${t("pay_fallback",{amt:fmtCur(cartTotalUSD(),"USD")})}</span>`:""}</span></label>`:""}
+    <label class="opt"><input type="radio" name="pay" value="later" ${ONLINE_PAYMENT?"":"checked"}> <span>${t("pay_later")}</span></label>
     <p style="margin-top:14px"><button class="btn">${t("confirm_order")} (${money(cartTotalUSD())})</button></p></form></div>
     <div class="card pad"><h3>${t("summary")}</h3>${state.cart.map(i=>`<p>${i.qty} × ${esc(i.name)} <span class="mut">— ${money(i.price*i.qty)}</span></p>`).join("")}
     <p class="mut" style="margin-top:10px">${t("price_note")}</p></div></div>`);
@@ -664,6 +723,7 @@ function placeOrder(e){ e.preventDefault(); act(async()=>{
     p_currency: state.cur, p_promo: f.get("promo")||null});
   if(error) throw error;
   if(!data || !data.length) throw new Error(t("no_valid"));
+  if(f.get("method")){ const r=await sb.rpc("set_delivery",{p_orders:data,p_method:f.get("method"),p_forwarder:f.get("forwarder")||null}); if(r.error){ console.error(r.error); toast(r.error.message,true); } }
   const ref=getRef();
   if(ref){ const r=await sb.rpc("attach_ref",{p_orders:data,p_ref:ref}); if(r.error) console.error(r.error); }
   state.cart=[]; saveCart(); toast(t("orders_created",{n:data.length}));
@@ -696,7 +756,7 @@ async function paymentPage(tx, st){
 /* ---------- commandes ---------- */
 function orderCard(o, mode){
   const canEdit = mode==="seller";
-  const unpaidBuyer = mode==="buyer" && o.payment_status==="unpaid" && o.status!=="cancelled";
+  const unpaidBuyer = ONLINE_PAYMENT && mode==="buyer" && o.payment_status==="unpaid" && o.status!=="cancelled";
   return `<div class="card pad" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
     <div><b>${t("order_no")} #${o.id.slice(0,8)}</b> <span class="mut">· ${dt(o.created_at)}</span>
     ${o.shops?.name?`<div class="mut">${t("shop_label")} : ${esc(o.shops.name)}</div>`:""}</div>
@@ -709,11 +769,12 @@ function orderCard(o, mode){
     <p style="margin-top:6px"><b>${t("total")} : ${moneyOrder(o.total,o)}</b> <span class="mut">(${o.currency})</span></p>
     <p class="mut">${t("delivery")} : ${esc(o.shipping_name)} · ${esc(o.shipping_phone)} · ${esc(o.shipping_address)} (${esc(o.shipping_country)})</p>
     ${o.note?`<p class="mut">${t("note")} : ${esc(o.note)}</p>`:""}
+    ${o.delivery_method?`<p class="mut">🚚 ${esc(o.delivery_method)}${o.forwarders?.company?` · ${t("forwarder")} : ${esc(o.forwarders.company)}`:""}</p>`:""}
     ${mode==="buyer"?`<p style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${unpaidBuyer?`<button class="btn sm" onclick="payNow('${o.id}')">${t("pay_now")}</button>`:""}<a class="btn alt sm" href="#/messages/${o.shop_id}">${t("write_seller")}</a></p>`:""}</div>`;
 }
 async function ordersPage(){
   if(!needLogin()) return;
-  const {data,error}=await sb.from("orders").select("*, shops(name), order_items(*)").eq("buyer_id",state.user.id).order("created_at",{ascending:false});
+  const {data,error}=await sb.from("orders").select("*, shops(name), order_items(*), forwarders(company)").eq("buyer_id",state.user.id).order("created_at",{ascending:false});
   if(error) throw error;
   view(`<h1>${t("my_orders")}</h1>${data.length?data.map(o=>orderCard(o,"buyer")).join(""):`<p class="empty">${t("no_orders")}</p>`}`);
 }
@@ -797,7 +858,7 @@ async function vendorPage(tab){
     if(error) throw error;
     const live=(os||[]).filter(o=>o.status!=="cancelled"), sum=(l,k)=>l.reduce((a,o)=>a+Number(o[k]||0),0);
     const box=(v,l)=>`<div class="stat"><b>${v}</b>${l}</div>`;
-    return view(`<h1>${logoImg(shop)}${esc(shop.name)} ${gradeTag(shop)}</h1>${tabs}<div class="stats">
+    return view(`<h1>${logoImg(shop)}${esc(shop.name)} ${gradeTag(shop)}</h1>${tabs}${shop.status==="approved"?`<p style="margin-bottom:12px"><button class="btn" onclick="shareShop('${shop.id}')">🔗 ${t("share_shop")}</button></p>`:""}<div class="stats">
       ${box((count||0)+" / 100",t("publications"))}${box(live.length,t("nav_orders"))}${box(live.filter(o=>o.status==="new").length,t("st_new"))}
       ${box(money(sum(live,"total")),t("sales"))}${box(money(sum(live.filter(o=>o.payment_status==="paid"),"total")),t("paid_sales"))}
       ${box(money(sum(live,"commission")),t("commission"))}${box(money(sum(live,"total")-sum(live,"commission")),t("net"))}</div>`);
@@ -819,7 +880,7 @@ async function vendorPage(tab){
   if(tab==="products") return productsView(shop,tabs);
   if(tab==="members") return membersView(shop,tabs);
   if(tab==="orders"){
-    const {data:os}=await sb.from("orders").select("*, order_items(*)").eq("shop_id",shop.id).order("created_at",{ascending:false});
+    const {data:os}=await sb.from("orders").select("*, order_items(*), forwarders(company)").eq("shop_id",shop.id).order("created_at",{ascending:false});
     return view(`<h1>${t("tab_orders_recv")}</h1>${tabs}${os.length?os.map(o=>orderCard(o,"seller")).join(""):`<p class="empty">${t("no_orders")}</p>`}`);
   }
 }
@@ -906,7 +967,7 @@ async function adminPage(tab){
   if(!needLogin()) return;
   if(!isAdmin()) return view(`<p class="empty">${t("admin_only")}</p>`);
   tab = tab || "stats";
-  const tabs=`<div class="tabs">${[["stats","tab_stats"],["shops","nav_shops"],["users","tab_users"],["orders","nav_orders"],["payments","tab_payments"],["rates","tab_rates"],["aff","aff_admin"]]
+  const tabs=`<div class="tabs">${[["stats","tab_stats"],["shops","nav_shops"],["users","tab_users"],["orders","nav_orders"],["payments","tab_payments"],["rates","tab_rates"],["aff","aff_admin"],["support","nav_support"],["transit","nav_transit"],["delivery","delivery_methods"],["settings","tab_settings"]]
     .map(([k,v])=>`<a class="${tab===k?"on":""}" href="#/admin/${k}">${t(v)}</a>`).join("")}</div>`;
   if(tab==="stats"){
     const c=async tb=>(await sb.from(tb).select("id",{count:"exact",head:true})).count||0;
@@ -920,10 +981,12 @@ async function adminPage(tab){
   }
   if(tab==="shops"){
     const {data}=await sb.from("shops").select("*, owner:profiles!owner_id(full_name,email)").order("created_at",{ascending:false});
+    byPriority(data, x=>x.priority);
     return view(`<h1>${t("nav_shops")}</h1>${tabs}<div class="card tw"><table><tr><th>${t("th_shop")}</th><th>${t("th_owner")}</th><th>${t("country")}</th><th>${t("status_lbl")}</th><th></th></tr>
       ${data.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.owner?.full_name||"")}<div class="mut">${esc(s.owner?.email||"")}</div></td><td>${esc(s.country||"")}</td>
       <td><span class="tag ${s.status}">${t(s.status)}</span>
-      <select aria-label="${t("grade")}" onchange="setGrade('${s.id}',this.value)">${GRADES.map(g=>`<option value="${g}" ${g===s.grade?"selected":""}>${t("g_"+g)}</option>`).join("")}</select></td><td style="white-space:nowrap">
+      <select aria-label="${t("grade")}" onchange="setGrade('${s.id}',this.value)">${GRADES.map(g=>`<option value="${g}" ${g===s.grade?"selected":""}>${t("g_"+g)}</option>`).join("")}</select>
+      <label>${t("priority")}</label><select onchange="setPriority('${s.id}',this.value)">${[0,1,2].map(n=>`<option value="${n}" ${n===(s.priority||0)?"selected":""}>${t("p_"+n)}</option>`).join("")}</select></td><td style="white-space:nowrap">
       ${s.status!=="approved"?`<button class="btn ok sm" onclick="setShopStatus('${s.id}','approved')">${t("approve")}</button>`:""}
       ${s.status!=="suspended"?`<button class="btn alt sm" onclick="setShopStatus('${s.id}','suspended')">${t("suspend")}</button>`:""}
       <button class="btn dng sm" onclick="deleteShop('${s.id}')">${t("del")}</button></td></tr>`).join("")||`<tr><td colspan="5" class="empty">${t("no_shops")}</td></tr>`}</table></div>`);
@@ -937,8 +1000,11 @@ async function adminPage(tab){
       ${ROLES.map(k=>`<option value="${k}" ${k===u.role?"selected":""}>${roleLbl[k]}</option>`).join("")}</select></td><td>${dt(u.created_at)}</td></tr>`).join("")}</table></div>`);
   }
   if(tab==="orders"){
-    const {data}=await sb.from("orders").select("*, shops(name), order_items(*)").order("created_at",{ascending:false}).limit(100);
-    return view(`<h1>${t("all_orders")}</h1>${tabs}${data.length?data.map(o=>orderCard(o,"seller")).join(""):`<p class="empty">${t("no_orders")}</p>`}`);
+    const {data}=await sb.from("orders").select("*, shops(name), order_items(*), forwarders(company)").is("archived_at",null).order("created_at",{ascending:false}).limit(100);
+    const old=await sb.from("orders").select("*, shops(name), order_items(*), forwarders(company)").not("archived_at","is",null).order("archived_at",{ascending:false}).limit(200);
+    const live=data.filter(o=>!o.archived_at);
+    return view(`<h1>${t("all_orders")}</h1>${tabs}${live.length?live.map(o=>orderCard(o,"seller")+(o.status==="delivered"?`<p style="margin:-4px 0 16px"><button class="btn ok" onclick="validateDelivery('${o.id}')">${t("validate_delivery")}</button></p>`:"")).join(""):`<p class="empty">${t("no_orders")}</p>`}
+      <h2>${t("history")}</h2>${(old.data||[]).map(o=>orderCard(o,"history")).join("")||`<p class="empty">—</p>`}`);
   }
   if(tab==="payments"){
     const {data}=await sb.from("payments").select("*, buyer:profiles!buyer_id(email)").order("created_at",{ascending:false}).limit(100);
@@ -953,6 +1019,34 @@ async function adminPage(tab){
       <p style="margin-top:12px"><button class="btn">${t("save")}</button></p></form>
       <div class="card tw" style="margin-top:12px"><table>${(rows||[]).map(a=>`<tr><td>${esc(a.email)}</td><td>${money(a.amount)}</td><td><span class="tag ${a.paid?"paid":"unpaid"}">${t(a.paid?"paid":"unpaid")}</span></td><td>${dt(a.created_at)}</td></tr>`).join("")}</table></div>`);
   }
+  if(tab==="support"){
+    const {data,error}=await sb.from("support_tickets").select("*, user:profiles!user_id(full_name,email)").order("created_at",{ascending:false}).limit(100);
+    if(error) throw error;
+    return view(`<h1>${t("nav_support")}</h1>${tabs}${data.map(k=>`<form class="card pad" style="margin-bottom:12px" onsubmit="replyTicket(event,'${k.id}')">
+      <b>${esc(k.subject)}</b> <span class="mut">· ${esc(k.user?.full_name||"")} ${esc(k.user?.email||"")} · ${dt(k.created_at)}</span><p style="white-space:pre-line">${esc(k.body)}</p>
+      <label>${t("reply")}</label><textarea name="reply" required>${esc(k.reply)}</textarea><p style="margin-top:8px"><button class="btn sm">${t("send")}</button></p></form>`).join("")||`<p class="empty">—</p>`}`);
+  }
+  if(tab==="transit"){
+    const {data,error}=await sb.from("forwarders").select("*, owner:profiles!owner_id(full_name,email,phone)").order("created_at",{ascending:false});
+    if(error) throw error;
+    return view(`<h1>${t("nav_transit")}</h1>${tabs}${data.map(x=>`<div class="card pad" style="margin-bottom:12px"><b>${esc(x.company)}</b> <span class="tag ${x.status}">${t(x.status)}</span>
+      <p class="mut">${esc(x.owner?.full_name||"")} · ${esc(x.owner?.email||"")} · ${esc(x.owner?.phone||"")}</p><p>${esc(x.routes)} · ${esc(x.modes)} · ${esc(x.rates||"")}</p>
+      <p style="margin-top:8px">${x.status!=="approved"?`<button class="btn ok sm" onclick="setForwarder('${x.id}','approved')">${t("approve")}</button> `:""}${x.status!=="suspended"?`<button class="btn dng sm" onclick="setForwarder('${x.id}','suspended')">${t("suspend")}</button>`:""}</p></div>`).join("")||`<p class="empty">${t("no_transit")}</p>`}`);
+  }
+  if(tab==="delivery"){
+    const {data,error}=await sb.from("delivery_methods").select("*").order("created_at");
+    if(error) throw error;
+    return view(`<h1>${t("delivery_methods")}</h1>${tabs}<form class="card pad" style="max-width:480px" onsubmit="addMethod(event)">
+      <label>${t("name")}</label><input name="name" required><label>${t("details")}</label><input name="details"><p style="margin-top:12px"><button class="btn">${t("add")}</button></p></form>
+      ${data.map(m=>`<form class="card pad" style="margin-top:12px;max-width:480px" onsubmit="saveMethod(event,'${m.id}')"><input name="name" value="${esc(m.name)}" required><label>${t("details")}</label><input name="details" value="${esc(m.details)}">
+      <label class="opt"><input type="checkbox" name="active" ${m.active?"checked":""}> <span>${t("visible")}</span></label><button class="btn sm">${t("save")}</button></form>`).join("")}`);
+  }
+  if(tab==="settings"){
+    await loadSettings(); const c=state.settings;
+    return view(`<h1>${t("tab_settings")}</h1>${tabs}<form class="card pad" style="max-width:480px" onsubmit="saveSettings(event)">
+      <label>${t("site_logo")}</label>${c.logo_url?`<img class="slogo" src="${esc(c.logo_url)}" alt="">`:""}<input type="file" name="logo" accept="image/*">
+      <label>${t("wa_support")}</label><input name="whatsapp" type="tel" value="${esc(c.whatsapp)}"><p style="margin-top:12px"><button class="btn">${t("save")}</button></p></form>`);
+  }
   if(tab==="rates"){
     const {data}=await sb.from("currency_rates").select("*").order("code");
     return view(`<h1>${t("tab_rates")}</h1>${tabs}<p class="mut" style="margin-bottom:10px">${t("rates_help")}</p>
@@ -961,6 +1055,10 @@ async function adminPage(tab){
       <p style="margin-top:12px"><button class="btn">${t("save")}</button></p></form>`);
   }
 }
+function validateDelivery(id){ if(!confirm(t("confirm_validate"))) return; act(async()=>{
+  const {error}=await sb.from("orders").update({archived_at:new Date().toISOString()}).eq("id",id); if(error) throw error; toast(t("status_updated")); route();
+});}
+function forwarderDelivered(id){ act(async()=>{ const {error}=await sb.rpc("forwarder_delivered",{p_order:id}); if(error) throw error; toast(t("status_updated")); route(); });}
 function setShopStatus(id,status){ act(async()=>{ const {error}=await sb.from("shops").update({status}).eq("id",id); if(error) throw error; toast(t("shop_status_ok")); route(); });}
 function setGrade(id,grade){ act(async()=>{ const {error}=await sb.from("shops").update({grade}).eq("id",id); if(error) throw error; toast(t("shop_status_ok")); });}
 function deleteShop(id){ if(!confirm(t("confirm_del_shop"))) return; act(async()=>{ const {error}=await sb.from("shops").delete().eq("id",id); if(error) throw error; toast(t("shop_deleted")); route(); });}
@@ -972,6 +1070,87 @@ function saveRates(e){ e.preventDefault(); act(async()=>{
     if(error) throw error;
   }
   await loadRates(); renderNav(); toast(t("rates_saved")); route();
+});}
+
+/* ---------- priorité & partage ---------- */
+function setPriority(id,v){ act(async()=>{ const {error}=await sb.from("shops").update({priority:+v}).eq("id",id); if(error) throw error; toast(t("shop_status_ok")); });}
+function shareShop(id){
+  const url=location.origin+location.pathname+"#/shop/"+id;
+  const copy=()=>navigator.clipboard.writeText(url).then(()=>toast(t("aff_copied")),()=>prompt(t("share_shop"),url));
+  if(navigator.share) navigator.share({title:"SAMA-CHINA MARKET",url}).catch(e=>{ if(e.name!=="AbortError") copy(); });
+  else copy();
+}
+
+/* ---------- service client ---------- */
+async function supportPage(){
+  const wa=(state.settings.whatsapp||"").replace(/\D/g,"");
+  const [{data:dm},r]=await Promise.all([sb.from("delivery_methods").select("*").eq("active",true).order("created_at"),
+    state.user?sb.from("support_tickets").select("*").eq("user_id",state.user.id).order("created_at",{ascending:false}):{data:[]}]);
+  view(`<h1>🎧 ${t("nav_support")}</h1><div class="card pad" style="max-width:560px;margin-bottom:12px">
+    <p><a class="btn alt sm" href="mailto:${CONTACT_EMAIL}">✉️ ${CONTACT_EMAIL}</a> ${wa?`<a class="btn ok sm" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:""}</p>
+    ${state.user?`<form onsubmit="sendTicket(event)"><label>${t("subject")}</label><input name="subject" maxlength="120" required>
+    <label>${t("your_request")}</label><textarea name="body" maxlength="3000" required></textarea><p style="margin-top:12px"><button class="btn">${t("send")}</button></p></form>`
+    :`<p class="mut" style="margin-top:10px">${t("login_to_write")} <a href="#/login"><u>${t("login_btn")}</u></a></p>`}</div>
+    ${(r.data||[]).map(k=>`<div class="card pad" style="max-width:560px;margin-bottom:12px"><b>${esc(k.subject)}</b> <span class="mut">· ${dt(k.created_at)}</span><p style="white-space:pre-line">${esc(k.body)}</p>
+      ${k.reply?`<p style="margin-top:8px;white-space:pre-line"><b>${t("reply")} :</b> ${esc(k.reply)}</p>`:""}</div>`).join("")}
+    ${dm?.length?`<h2>🚚 ${t("delivery_methods")}</h2>${dm.map(m=>`<div class="card pad" style="max-width:560px;margin-bottom:8px"><b>${esc(m.name)}</b><div class="mut">${esc(m.details)}</div></div>`).join("")}`:""}`);
+}
+function sendTicket(e){ e.preventDefault(); act(async()=>{
+  const f=new FormData(e.target);
+  const {error}=await sb.from("support_tickets").insert({user_id:state.user.id,subject:f.get("subject").trim(),body:f.get("body").trim()});
+  if(error) throw error; toast(t("req_sent")); route();
+});}
+function replyTicket(e,id){ e.preventDefault(); act(async()=>{
+  const {error}=await sb.from("support_tickets").update({reply:e.target.reply.value.trim()}).eq("id",id); if(error) throw error; toast(t("save"));
+});}
+
+/* ---------- transitaires ---------- */
+async function transitPage(){
+  const {data,error}=await sb.from("forwarders").select("*").eq("status","approved").order("company");
+  if(error) throw error;
+  view(`<h1>🚚 ${t("nav_transit")}</h1><p style="margin-bottom:12px"><a class="btn" href="#/transit/space">${t("join_transit")}</a></p>
+    ${data.length?`<div class="grid">${data.map(x=>`<div class="card pad"><h3>${esc(x.company)}</h3><p class="mut">${esc([x.city,x.country].filter(Boolean).join(", "))}</p>
+    <p>${esc(x.routes)}</p><p class="mut">${esc(x.modes)}</p><p class="mut">${esc(x.rates)}</p></div>`).join("")}</div>`:`<p class="empty">${t("no_transit")}</p>`}`);
+}
+async function transitSpace(){
+  if(!needLogin()) return;
+  const {data:x,error}=await sb.from("forwarders").select("*").eq("owner_id",state.user.id).maybeSingle();
+  if(error) throw error;
+  const rows=x?.status==="approved"?((await sb.rpc("forwarder_orders")).data||[]):[];
+  view(`<h1>${x?t("my_transit"):t("join_transit")}</h1>
+    ${x?`<p style="margin-bottom:12px">${t("status_lbl")} : <span class="tag ${x.status}">${t(x.status)}</span> ${x.status==="pending"?`<span class="mut">${t("transit_pending")}</span>`:""}</p>`:""}
+    ${x?.status==="approved"?`<h2>${t("shipments")}</h2>${rows.map(o=>`<div class="card pad" style="margin-bottom:12px"><b>${t("order_no")} #${o.id.slice(0,8)}</b> <span class="tag ${o.status}">${t("st_"+o.status)}</span> <span class="mut">${dt(o.created_at)}</span>
+      <p>${esc(o.items)}</p><p class="mut">🚚 ${esc(o.delivery_method)} · ${t("shop_label")} : ${esc(o.shop_name)} (${esc(o.shop_city)})</p>
+      <p class="mut">${esc(o.recipient)} · ${esc(o.phone)} · ${esc(o.address)} (${esc(o.country)})</p>${["delivered","cancelled"].includes(o.status)?"":`<button class="btn ok sm" onclick="forwarderDelivered('${o.id}')">${t("mark_delivered")}</button>`}</div>`).join("")||`<p class="empty">${t("no_shipments")}</p>`}`:""}
+    <form class="card pad" style="max-width:560px" onsubmit="saveForwarder(event,${x?`'${x.id}'`:"null"})">
+    <label>${t("company")}</label><input name="company" minlength="2" maxlength="100" value="${esc(x?.company)}" required>
+    <label>${t("country")}</label><select name="country">${opts(COUNTRIES,x?.country)}</select>
+    <label>${t("city")}</label><input name="city" value="${esc(x?.city)}">
+    <label>${t("routes")}</label><input name="routes" value="${esc(x?.routes)}" required>
+    <label>${t("modes")}</label><input name="modes" value="${esc(x?.modes)}" required>
+    <label>${t("rates_info")}</label><textarea name="rates">${esc(x?.rates)}</textarea>
+    <p class="mut">⚠️ ${t("no_outside")}</p><p style="margin-top:12px"><button class="btn">${x?t("save"):t("join_transit")}</button></p></form>`);
+}
+function saveForwarder(e,id){ e.preventDefault(); act(async()=>{
+  const row=Object.fromEntries(new FormData(e.target));
+  const {error}=id?await sb.from("forwarders").update(row).eq("id",id):await sb.from("forwarders").insert({...row,owner_id:state.user.id});
+  if(error) throw error; toast(t("profile_saved")); route();
+});}
+function setForwarder(id,status){ act(async()=>{ const {error}=await sb.from("forwarders").update({status}).eq("id",id); if(error) throw error; route(); });}
+
+/* ---------- livraison & réglages (admin) ---------- */
+function addMethod(e){ e.preventDefault(); act(async()=>{
+  const {error}=await sb.from("delivery_methods").insert(Object.fromEntries(new FormData(e.target))); if(error) throw error; route();
+});}
+function saveMethod(e,id){ e.preventDefault(); act(async()=>{
+  const f=new FormData(e.target);
+  const {error}=await sb.from("delivery_methods").update({name:f.get("name"),details:f.get("details"),active:f.has("active")}).eq("id",id); if(error) throw error; toast(t("save"));
+});}
+function saveSettings(e){ e.preventDefault(); act(async()=>{
+  const f=new FormData(e.target), row={whatsapp:f.get("whatsapp").trim()||null};
+  const logo=f.get("logo"); if(logo && logo.size) row.logo_url=await uploadImage(logo);
+  const {error}=await sb.from("platform_settings").update(row).eq("id",1); if(error) throw error;
+  await loadSettings(); toast(t("save")); route();
 });}
 
 /* ---------- affiliation ---------- */
@@ -1070,6 +1249,8 @@ async function route(){
       case "product": return productPage(p2);
       case "cart": return cartPage();
       case "account": return accountPage();
+      case "support": return supportPage();
+      case "transit": return p2==="space" ? transitSpace() : transitPage();
       case "call": return showRing("#/call/"+p2);
       case "notifications": return notifPage();
       case "checkout": return checkoutPage();
@@ -1096,7 +1277,7 @@ if(!configured){ setupPage(); }
 else {
   saveRefFromUrl();
   handlePaymentReturn();
-  loadRates().then(loadSession).then(route);
+  loadRates().then(loadSettings).then(loadSession).then(route);
   sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT"||ev==="SIGNED_IN") setTimeout(()=>loadSession(),0); });
 }
 </script>
