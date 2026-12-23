@@ -9,12 +9,12 @@ Messagerie en temps réel, espace vendeur, administration
 Hébergement gratuit : Supabase (base de données, comptes, fonctions de paiement) + Netlify (site) + GitHub (code).
 Fichiers :
 index.html : tout le site
-schema.sql : base de données et sécurité (à exécuter dans Supabase)
-supabase/functions/ : 3 fonctions de paiement (create-payment, verify-payment, flutterwave-webhook)
+schema.sql, v3.sql, v4.sql, v5.sql : base de données, à exécuter dans cet ordre dans Supabase (nouvelle installation uniquement ; une base déjà à jour n'a rien à relancer)
+supabase/functions/ : les 3 fonctions de paiement (create-payment, verify-payment, flutterwave-webhook) ne sont PAS dans ce dépôt
 README.md : ce guide
 Étape 1 : Supabase (base de données)
 Créez un projet sur https://supabase.com.
-SQL Editor → New query : collez tout schema.sql → Run. Ce fichier est rejouable : si vous aviez déjà installé la version 1, exécutez-le quand même, il ajoute seulement ce qui manque (devises, paiements).
+SQL Editor → New query : exécutez schema.sql, puis v3.sql, v4.sql et v5.sql, un par un. Après v3.sql, ne relancez plus schema.sql.
 Authentication → Providers → Email : pour tester, désactivez Confirm email.
 Project Settings → API : copiez le Project URL et la clé anon public, puis collez-les en haut du script de index.html (SUPABASE_URL, SUPABASE_ANON_KEY). Ne copiez jamais la clé service_role dans le site.
 Étape 2 : GitHub et Netlify (site en ligne)

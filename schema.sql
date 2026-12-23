@@ -488,3 +488,19 @@ begin
 end $$;
 
 grant execute on function public.place_order(jsonb, text, text, text, text, text, text) to authenticated;
+
+
+-- ---------- DROITS D'ACCÈS (API Supabase) ----------
+-- Supabase n'ouvre plus toujours les nouvelles tables automatiquement : on le fait explicitement.
+-- La vraie protection reste assurée par les règles RLS ci-dessus.
+
+grant usage on schema public to anon, authenticated, service_role;
+
+grant select on public.shops, public.products, public.currency_rates to anon;
+
+grant select, insert, update, delete on all tables in schema public to authenticated;
+revoke insert, update, delete on public.payments from authenticated;
+
+grant all on all tables in schema public to service_role;
+
+grant execute on all functions in schema public to anon, authenticated, service_role;
