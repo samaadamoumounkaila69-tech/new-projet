@@ -1,0 +1,65 @@
+-- SAMA-CHINA MARKET V5. À exécuter UNE fois dans Supabase > SQL Editor.
+-- Tout ou rien : en cas d'erreur, aucun changement n'est gardé.
+begin;
+
+alter table profiles drop constraint if exists profiles_role_check;
+alter table profiles add constraint profiles_role_check check (role in ('client','vendeur','admin','transitaire'));
+
+alter table shops drop constraint if exists shops_region_check;
+alter table shops add constraint shops_region_check check (region in ('Chine','USA','Dubaï','Europe','Afrique','Nigeria','Inde','Pakistan'));
+alter table shops add column country text not null default '', add column verified boolean not null default false, add column priority integer not null default 0;
+drop policy shops_insert on shops;
+create policy shops_insert on shops for insert to authenticated with check (owner = auth.uid() and status = 'pending' and not verified and priority = 0 and exists (select 1 from profiles where id = auth.uid() and role = 'vendeur'));
+drop policy shops_update_owner on shops;
+create policy shops_update_owner on shops for update to authenticated using (owner = auth.uid())
+ with check (owner = auth.uid() and (status, verified, priority) = (select s.status, s.verified, s.priority from shops s where s.id = shops.id));
+
+alter table messages drop constraint if exists messages_sender_check;
+alter table messages add constraint messages_sender_check check (sender in ('buyer','seller','admin'));
+create policy messages_insert_admin on messages for insert to authenticated with check (sender = 'admin' and is_admin());
+revoke update on messages from anon, authenticated;
+grant update (read) on messages to authenticated;
+
+create table forwarders (id uuid primary key default gen_random_uuid(), owner uuid not null unique references profiles(id) on delete cascade, name text not null check (char_length(name) between 2 and 80), phone text not null default '', status text not null default 'pending' check (status in ('pending','approved','suspended')), created_at timestamptz not null default now());
+create table forwarder_routes (id uuid primary key default gen_random_uuid(), forwarder_id uuid not null references forwarders(id) on delete cascade, origin text not null, destination text not null default 'Niger', price_per_kg numeric not null check (price_per_kg > 0), unique (forwarder_id, origin, destination));
+
+alter table orders drop constraint if exists orders_status_check;
+alter table orders add constraint orders_status_check check (status in ('En attente','Confirmée','Lien de paiement envoyé','Payée','Expédiée','Livrée','Litige','Annulée'));
+alter table orders add column payment_link text check (payment_link like 'https://%'), add column tracking_number text, add column shipping_photo text, add column forwarder_id uuid references forwarders(id);
+
+create table videos (id uuid primary key default gen_random_uuid(), owner uuid not null references profiles(id) on delete cascade, shop_id uuid references shops(id) on delete cascade, product_id uuid references products(id) on delete set null, title text not null check (char_length(title) between 2 and 100), url text not null check (url like 'https://%'), status text not null default 'visible' check (status in ('visible','hidden')), created_at timestamptz not null default now());
+create table disputes (id uuid primary key default gen_random_uuid(), order_id text not null references orders(id), buyer uuid not null references profiles(id), reason text not null check (char_length(reason) between 3 and 2000), status text not null default 'open' check (status in ('open','refunded','rejected','closed')), created_at timestamptz not null default now());
+create table favorites (user_id uuid references profiles(id) on delete cascade, product_id uuid references products(id) on delete cascade, primary key (user_id, product_id));
+create table addresses (id uuid primary key default gen_random_uuid(), user_id uuid not null references profiles(id) on delete cascade, name text not null, tel text not null, country text not null, addr text not null);
+create table quote_requests (id uuid primary key default gen_random_uuid(), buyer uuid not null references profiles(id) on delete cascade, shop_id uuid not null references shops(id) on delete cascade, product_id uuid references products(id) on delete set null, qty integer not null check (qty > 0), message text not null default '', offer_price numeric check (offer_price > 0), status text not null default 'open' check (status in ('open','answered','closed')), created_at timestamptz not null default now());
+
+alter table forwarders enable row level security;
+alter table forwarder_routes enable row level security;
+alter table videos enable row level security;
+alter table disputes enable row level security;
+alter table favorites enable row level security;
+alter table addresses enable row level security;
+alter table quote_requests enable row level security;
+
+create policy fw_select on forwarders for select using (status = 'approved' or owner = auth.uid() or is_admin());
+create policy fw_insert on forwarders for insert to authenticated with check (owner = auth.uid() and status = 'pending');
+create policy fw_update on forwarders for update to authenticated using (owner = auth.uid()) with check (owner = auth.uid() and status = (select f.status from forwarders f where f.id = forwarders.id));
+create policy fw_admin on forwarders for all to authenticated using (is_admin()) with check (is_admin());
+create policy routes_select on forwarder_routes for select using (exists (select 1 from forwarders f where f.id = forwarder_id));
+create policy routes_owner on forwarder_routes for all to authenticated using (exists (select 1 from forwarders f where f.id = forwarder_id and f.owner = auth.uid())) with check (exists (select 1 from forwarders f where f.id = forwarder_id and f.owner = auth.uid()));
+create policy videos_select on videos for select using (status = 'visible' or owner = auth.uid() or is_admin());
+create policy videos_insert on videos for insert to authenticated with check (owner = auth.uid() and status = 'visible' and ((shop_id = my_shop() and exists (select 1 from shops s where s.id = shop_id and s.status = 'approved')) or (shop_id is null and exists (select 1 from forwarders f where f.owner = auth.uid() and f.status = 'approved'))));
+create policy videos_delete on videos for delete to authenticated using (owner = auth.uid());
+create policy videos_admin on videos for all to authenticated using (is_admin()) with check (is_admin());
+create policy disputes_select on disputes for select to authenticated using (buyer = auth.uid() or is_admin() or exists (select 1 from orders o where o.id = order_id and o.shop = my_shop()));
+create policy disputes_insert on disputes for insert to authenticated with check (buyer = auth.uid() and status = 'open' and exists (select 1 from orders o where o.id = order_id and o.buyer = auth.uid()));
+create policy disputes_admin on disputes for all to authenticated using (is_admin()) with check (is_admin());
+create policy favorites_own on favorites for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy addresses_own on addresses for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy quotes_select on quote_requests for select to authenticated using (buyer = auth.uid() or shop_id = my_shop() or is_admin());
+create policy quotes_insert on quote_requests for insert to authenticated with check (buyer = auth.uid() and status = 'open' and offer_price is null);
+create policy quotes_answer on quote_requests for update to authenticated using (shop_id = my_shop() or is_admin()) with check (shop_id = my_shop() or is_admin());
+revoke update on quote_requests from anon, authenticated;
+grant update (status, offer_price) on quote_requests to authenticated;
+
+commit;
